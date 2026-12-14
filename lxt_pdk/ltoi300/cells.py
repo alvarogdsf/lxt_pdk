@@ -1,5 +1,7 @@
+
 import gdsfactory as gf
 import numpy as np
+from gdsfactory.routing import route_quad
 from gdsfactory.typings import (
     AngleInDegrees,
     CrossSectionSpec,
@@ -1258,3 +1260,267 @@ def text_rectangular(
         layer=layer,
         layers=layers,
     )
+
+
+################
+# Optical structures, tapers and heater (same set as LNOI400)
+################
+
+
+@gf.cell(tags=["cells"])
+def directional_coupler_balanced(
+    io_wg_sep: float = 30.6,
+    sbend_length: float = 58.0,
+    central_straight_length: float = 16.92,
+    coupl_wg_sep: float = 0.8,
+    coup_wg_width: float = 0.8,
+    cross_section_io: CrossSectionSpec = "xs_rwg900",
+) -> gf.Component:
+    """50-50 directional coupler (default parameters give ~50/50 at 1550 nm)."""
+    s0 = gf.Section(
+        width=coup_wg_width,
+        offset=0,
+        layer="LT_RIDGE",
+        name="RIDGE",
+        port_names=("o1", "o2"),
+    )
+    s1 = gf.Section(width=10.0, offset=0, layer="LT_SLAB", name="SLAB", simplify=0.03)
+    cross_section_coupling = gf.CrossSection(sections=[s0, s1])
+    cross_section_io = gf.get_cross_section(cross_section_io)
+
+    s_height = (io_wg_sep - coupl_wg_sep - coup_wg_width) / 2
+    settings_s_bend = {
+        "size": (sbend_length, s_height),
+        "cross_section1": cross_section_coupling,
+        "cross_section2": cross_section_io,
+        "npoints": 201,
+    }
+    dc = gf.Component()
+    c_tr = dc << bend_S_spline_varying_width(**settings_s_bend)
+    c_tr.dmove(
+        c_tr.ports["o1"].dcenter,
+        (central_straight_length / 2, 0.5 * (coupl_wg_sep + coup_wg_width)),
+    )
+    c_br = dc << bend_S_spline_varying_width(**settings_s_bend)
+    c_br.dmirror_y()
+    c_br.dmove(
+        c_br.ports["o1"].dcenter,
+        (central_straight_length / 2, -0.5 * (coupl_wg_sep + coup_wg_width)),
+    )
+    straight_center_up = dc << gf.components.straight(
+        length=central_straight_length, cross_section=cross_section_coupling
+    )
+    straight_center_up.connect("o2", c_tr.ports["o1"])
+    straight_center_down = dc << gf.components.straight(
+        length=central_straight_length, cross_section=cross_section_coupling
+    )
+    straight_center_down.connect("o2", c_br.ports["o1"])
+    c_tl = dc << bend_S_spline_varying_width(**settings_s_bend)
+    c_tl.dmirror_x()
+    c_tl.dmove(c_tl.ports["o1"].dcenter, straight_center_up.ports["o1"].dcenter)
+    c_bl = dc << bend_S_spline_varying_width(**settings_s_bend)
+    c_bl.dmirror_x()
+    c_bl.dmirror_y()
+    c_bl.dmove(c_bl.ports["o1"].dcenter, straight_center_down.ports["o1"].dcenter)
+
+    for name, port in (
+        ("o1", c_bl.ports["o2"]),
+        ("o2", c_tl.ports["o2"]),
+        ("o3", c_tr.ports["o2"]),
+        ("o4", c_br.ports["o2"]),
+    ):
+        dc.add_port(name=name, port=port)
+    return dc
+
+
+@gf.cell(tags=["cells"])
+def double_linear_inverse_taper(
+    cross_section_start: CrossSectionSpec = "xs_swg350",
+    cross_section_end: CrossSectionSpec = "xs_rwg700",
+    lower_taper_length: float = 120.0,
+    lower_taper_end_width: float = 2.05,
+    upper_taper_start_width: float = 0.35,
+    upper_taper_length: float = 240.0,
+    slab_removal_width: float = 20.0,
+    input_ext: float = 0.0,
+) -> gf.Component:
+    """Inverse taper from a strip waveguide at the facet to a rib waveguide."""
+    lower_taper_start_width = gf.get_cross_section(cross_section_start).width
+    upper_taper_end_width = gf.get_cross_section(cross_section_end).width
+
+    xs_taper_lower_end = gf.CrossSection(
+        sections=[
+            gf.Section(
+                width=lower_taper_start_width
+                + (lower_taper_end_width - lower_taper_start_width)
+                * (1 + upper_taper_length / lower_taper_length),
+                offset=0,
+                layer="LT_SLAB",
+                name="SLAB",
+                port_names=("o1", "o2"),
+            )
+        ]
+    )
+    xs_taper_upper_start = gf.CrossSection(
+        sections=[
+            gf.Section(
+                width=upper_taper_start_width,
+                offset=0,
+                layer=LAYER.LT_RIDGE,
+                name="RIDGE",
+                port_names=("o1", "o2"),
+            )
+        ]
+    )
+    xs_taper_upper_end = gf.CrossSection(
+        sections=[
+            gf.Section(
+                width=upper_taper_end_width,
+                offset=0,
+                layer=LAYER.LT_RIDGE,
+                name="RIDGE",
+                port_names=("o1", "o2"),
+            )
+        ]
+    )
+
+    taper_lower = gf.components.taper_cross_section(
+        cross_section1=cross_section_start,
+        cross_section2=xs_taper_lower_end,
+        length=lower_taper_length + upper_taper_length,
+        linear=True,
+    )
+    taper_upper = gf.components.taper_cross_section(
+        cross_section1=xs_taper_upper_start,
+        cross_section2=xs_taper_upper_end,
+        length=upper_taper_length,
+        linear=True,
+    )
+    if input_ext:
+        straight_ext = gf.components.straight(
+            cross_section=cross_section_start,
+            length=input_ext,
+        )
+
+    double_taper = gf.Component()
+    sref = None
+    if input_ext:
+        sref = double_taper << straight_ext
+        sref.dmovex(-input_ext)
+    ltref = double_taper << taper_lower
+    utref = double_taper << taper_upper
+    utref.dmovex(lower_taper_length)
+
+    double_taper.add_port(
+        port=sref.ports["o1"] if input_ext else ltref.ports["o1"]
+    )
+    double_taper.add_port(port=utref.ports["o2"])
+
+    if slab_removal_width:
+        bn = gf.components.rectangle(
+            size=(
+                double_taper.ports["o2"].dcenter[0]
+                - double_taper.ports["o1"].dcenter[0],
+                slab_removal_width,
+            ),
+            centered=True,
+            layer=LAYER.SLAB_NEGATIVE,
+        )
+        bnref = double_taper << bn
+        bnref.dmovex(origin=bnref.dxmin, destination=-input_ext)
+    double_taper.flatten()
+    return double_taper
+
+
+@gf.cell(tags=["cells"])
+def double_linear_inverse_taper_mirror(
+    cross_section_start: CrossSectionSpec = "xs_swg350",
+    cross_section_end: CrossSectionSpec = "xs_rwg700",
+    lower_taper_length: float = 120.0,
+    lower_taper_end_width: float = 2.05,
+    upper_taper_start_width: float = 0.35,
+    upper_taper_length: float = 240.0,
+    slab_removal_width: float = 20.0,
+    input_ext: float = 10.0,
+) -> gf.Component:
+    """Mirrored double linear inverse taper (narrow end on the right)."""
+    c = double_linear_inverse_taper(
+        cross_section_start=cross_section_start,
+        cross_section_end=cross_section_end,
+        lower_taper_length=lower_taper_length,
+        lower_taper_end_width=lower_taper_end_width,
+        upper_taper_start_width=upper_taper_start_width,
+        upper_taper_length=upper_taper_length,
+        slab_removal_width=slab_removal_width,
+        input_ext=input_ext,
+    )
+    return gf.functions.mirror(c)
+
+
+@gf.cell(tags=["cells"])
+def heater_resistor(
+    path: gf.path.Path | None = None,
+    width: float = 0.9,
+    offset: float = 0.0,
+) -> gf.Component:
+    """Resistive heater wire (thermo-optic phase shifter)."""
+    if not path:
+        path = gf.path.straight(length=150.0)
+    xs = gf.get_cross_section("xs_ht_wire", width=width, offset=offset)
+    return path.extrude(xs)
+
+
+@gf.cell(tags=["cells"])
+def heater_straight_single(
+    length: float = 150.0,
+    width: float = 0.9,
+    offset: float = 0.0,
+    port_contact_width_ratio: float = 3.0,
+    pad_size: tuple[float, float] = (100.0, 100.0),
+    pad_pitch: float | None = None,
+    pad_vert_offset: float = 10.0,
+) -> gf.Component:
+    """Straight resistive heater terminated by wide pads for probing/bonding."""
+    if pad_vert_offset <= 0:
+        raise ValueError("pad_vert_offset must be positive.")
+    if port_contact_width_ratio <= 0:
+        raise ValueError("port_contact_width_ratio must be positive.")
+    if not pad_pitch:
+        pad_pitch = length
+
+    c = gf.Component()
+    bondpads = gf.components.pad_array(
+        pad=gf.components.pad,
+        size=pad_size,
+        column_pitch=pad_pitch,
+        row_pitch=pad_pitch,
+        columns=2,
+        port_orientation=-90.0,
+        layer=LAYER.M2,
+    )
+    bps = c << bondpads
+    ht = heater_resistor(path=gf.path.straight(length), width=width, offset=offset)
+
+    for p in ht.ports:
+        if p.orientation == 0.0:
+            p.dcenter = (p.dcenter[0] - 0.5 * p.dwidth, p.dcenter[1] + 0.5 * width)
+        if p.orientation == 180.0:
+            p.dcenter = (p.dcenter[0] + 0.5 * p.dwidth, p.dcenter[1] + 0.5 * width)
+        p.orientation = 90.0
+
+    ht_ref = c << ht
+    bps.dcenter = ht_ref.dcenter
+    bps.dymin = ht_ref.dymax + pad_vert_offset
+
+    port_contact_width = port_contact_width_ratio * width
+    ht.ports["e1"].dx += 0.5 * (port_contact_width - width)
+    ht.ports["e2"].dx -= 0.5 * (port_contact_width - width)
+
+    routing_params = {"width2": port_contact_width, "layer": LAYER.M2}
+    route_quad(c, port1=bps.ports["e11"], port2=ht.ports["e1"], **routing_params)
+    route_quad(c, port1=bps.ports["e12"], port2=ht.ports["e2"], **routing_params)
+    c.add_port(name="ht_start", port=ht.ports["e1"])
+    c.add_port(name="ht_end", port=ht.ports["e2"])
+    c.add_port(name="e1", port=bps.ports["e11"])
+    c.add_port(name="e2", port=bps.ports["e12"])
+    return c

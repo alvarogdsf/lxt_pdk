@@ -1,0 +1,46 @@
+info: {}
+name: directional_coupler_balanced_IWS30p6_SL58_CSL16p92_CWS0_d035ad41
+ports:
+  o1:
+    center:
+    - -66.46
+    - -15.3
+    layer: LT_RIDGE
+    name: o1
+    orientation: 180
+    port_type: optical
+    width: 0.9
+  o2:
+    center:
+    - -66.46
+    - 15.3
+    layer: LT_RIDGE
+    name: o2
+    orientation: 180
+    port_type: optical
+    width: 0.9
+  o3:
+    center:
+    - 66.46
+    - 15.3
+    layer: LT_RIDGE
+    name: o3
+    orientation: 0
+    port_type: optical
+    width: 0.9
+  o4:
+    center:
+    - 66.46
+    - -15.3
+    layer: LT_RIDGE
+    name: o4
+    orientation: 0
+    port_type: optical
+    width: 0.9
+settings:
+  central_straight_length: 16.92
+  coup_wg_width: 0.8
+  coupl_wg_sep: 0.8
+  cross_section_io: xs_rwg900
+  io_wg_sep: 30.6
+  sbend_length: 58

@@ -20,6 +20,11 @@ GENERIC_BLOCKS = (
     "text_rectangular",
     "bend_S_spline",
     "bend_S_spline_varying_width",
+    "directional_coupler_balanced",
+    "double_linear_inverse_taper",
+    "double_linear_inverse_taper_mirror",
+    "heater_straight_single",
+    "heater_resistor",
 )
 
 
