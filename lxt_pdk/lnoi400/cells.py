@@ -24,7 +24,7 @@ from lxt_pdk.lnoi400._builders.grating_couplers import (
     build_gc_focusing_1550 as _build_gc_focusing_1550,
 )
 from lxt_pdk.lnoi400.mzm_with_pads import mzm_with_pads  # noqa: F401
-from lxt_pdk.lnoi400.tech import LAYER, xs_uni_cpw
+from lxt_pdk.lnoi400.tech import LAYER, gs, gsg, xs_uni_cpw
 
 ################
 # Straights
@@ -1638,13 +1638,15 @@ def text_rectangular(
 @gf.cell(tags=["die"])
 def pad(
     size: Size = (90, 90),
+    layer: LayerSpec = LAYER.TL,
     port_orientation: AngleInDegrees | None = 0,
     port_orientations: Ints | None = (180, 90, 0, -90),
 ) -> gf.Component:
-    """Returns rectangular pad with ports.
+    """Returns rectangular landing pad with ports.
 
     Args:
         size: x, y size.
+        layer: landing metal (default ``TL``).
         port_orientation: in degrees for the center port.
         port_orientations: list of port_orientations to add. None does not add ports.
     """
@@ -1652,7 +1654,7 @@ def pad(
         size=size,
         port_orientation=port_orientation,
         port_orientations=port_orientations,
-        layer=LAYER.TL,
+        layer=layer,
         bbox_layers=None,
         bbox_offsets=None,
         port_inclusion=0,
@@ -1661,23 +1663,25 @@ def pad(
 
 
 @gf.cell(tags=["die"])
-def pad_gsg(length: float = 100):
-    """Returns rectangular RF pad with ports.
+def pad_gsg(length: float = 100, layer: LayerSpec = LAYER.TL):
+    """Returns rectangular RF (GSG) landing pad with ports.
 
     Args:
         length: length of the pad.
+        layer: landing metal (default ``TL``).
     """
-    return gf.c.straight(cross_section="gsg", length=length)
+    return gf.c.straight(cross_section=gsg(layer=layer), length=length)
 
 
 @gf.cell(tags=["die"])
-def pad_gs(length: float = 100):
-    """Returns rectangular ground-signal RF pad with ports.
+def pad_gs(length: float = 100, layer: LayerSpec = LAYER.TL):
+    """Returns rectangular ground-signal (GS) landing pad with ports.
 
     Args:
         length: length of the pad.
+        layer: landing metal (default ``TL``).
     """
-    return gf.c.straight(cross_section="gs", length=length)
+    return gf.c.straight(cross_section=gs(layer=layer), length=length)
 
 
 @gf.cell(tags=["die"])

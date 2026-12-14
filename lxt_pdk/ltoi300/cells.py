@@ -1,5 +1,5 @@
 import gdsfactory as gf
-from gdsfactory.typings import AngleInDegrees, Ints, Size
+from gdsfactory.typings import AngleInDegrees, Ints, LayerSpec, Size
 
 from lxt_pdk._utils.chip_floorplan import chip_frame  # noqa: F401
 from lxt_pdk._utils.optical_resonators import ring_resonator as _ring_resonator
@@ -54,7 +54,7 @@ from lxt_pdk.ltoi300._builders.straights import (
 from lxt_pdk.ltoi300._builders.straights import (
     build_straight_rwg2500 as _build_straight_rwg2500,
 )
-from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900
+from lxt_pdk.ltoi300.tech import LAYER, gs, gsg, xs_rwg700, xs_rwg900
 
 ############################################
 ############# O-band cells #################
@@ -844,13 +844,15 @@ def ring_resonator_multimode_point_coupler_cband(
 @gf.cell(tags=["die"])
 def pad(
     size: Size = (90, 90),
+    layer: LayerSpec = LAYER.M2,
     port_orientation: AngleInDegrees | None = 0,
     port_orientations: Ints | None = (180, 90, 0, -90),
 ) -> gf.Component:
-    """Returns a rectangular DC pad on the top metal (M2).
+    """Returns a rectangular DC landing pad.
 
     Args:
         size: x, y size.
+        layer: landing metal, ``M2`` (top, default) or ``M1``.
         port_orientation: in degrees for the center port.
         port_orientations: list of port_orientations to add. None does not add ports.
     """
@@ -858,7 +860,7 @@ def pad(
         size=size,
         port_orientation=port_orientation,
         port_orientations=port_orientations,
-        layer=LAYER.M2,
+        layer=layer,
         bbox_layers=None,
         bbox_offsets=None,
         port_inclusion=0,
@@ -867,20 +869,22 @@ def pad(
 
 
 @gf.cell(tags=["die"])
-def pad_gs(length: float = 100):
-    """Returns a ground-signal RF pad on the top metal (M2).
+def pad_gs(length: float = 100, layer: LayerSpec = LAYER.M2):
+    """Returns a ground-signal (GS) landing pad.
 
     Args:
         length: length of the GS transmission line, in um.
+        layer: landing metal, ``M2`` (top, default) or ``M1``.
     """
-    return gf.c.straight(cross_section="gs", length=length)
+    return gf.c.straight(cross_section=gs(layer=layer), length=length)
 
 
 @gf.cell(tags=["die"])
-def pad_gsg(length: float = 100):
-    """Returns a ground-signal-ground RF pad on the top metal (M2).
+def pad_gsg(length: float = 100, layer: LayerSpec = LAYER.M2):
+    """Returns a ground-signal-ground (GSG) landing pad.
 
     Args:
         length: length of the GSG transmission line, in um.
+        layer: landing metal, ``M2`` (top, default) or ``M1``.
     """
-    return gf.c.straight(cross_section="gsg", length=length)
+    return gf.c.straight(cross_section=gsg(layer=layer), length=length)

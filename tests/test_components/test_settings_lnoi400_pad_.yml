@@ -4,7 +4,7 @@ info:
   - 90
   xsize: 90
   ysize: 90
-name: pad_S90_90_PO0_PO180_90_0_m90
+name: pad_S90_90_LTL_PO0_PO180_90_0_m90
 ports:
   e1:
     center:
@@ -52,6 +52,7 @@ ports:
     port_type: pad
     width: 90
 settings:
+  layer: TL
   port_orientation: 0
   port_orientations:
   - 180

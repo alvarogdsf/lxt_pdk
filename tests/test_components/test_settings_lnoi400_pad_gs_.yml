@@ -1,11 +1,11 @@
 info:
   length: 100
-  route_info_gs_length: 100
   route_info_length: 100
-  route_info_type: gs
+  route_info_type: xs_c29bb3fc
   route_info_weight: 100
+  route_info_xs_c29bb3fc_length: 100
   width: 100
-name: pad_gs_L100
+name: pad_gs_L100_LTL
 ports:
   e1:
     center:
@@ -26,4 +26,5 @@ ports:
     port_type: electrical
     width: 100
 settings:
+  layer: TL
   length: 100

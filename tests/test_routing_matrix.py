@@ -21,10 +21,16 @@ ROUTING_STRATEGIES = {
     "ltoi300": ["route_bundle_rwg700", "route_bundle_rwg900"],
 }
 
-# Expected pad layer per technology (the RF/probe metal).
+# Expected pad layer per technology (the default RF/probe metal).
 PAD_LAYER = {
     "lnoi400": (21, 0),  # TL
     "ltoi300": (22, 0),  # M2
+}
+
+# Landing-pad layer options per technology.
+PAD_LAYER_OPTIONS = {
+    "lnoi400": {"TL": (21, 0)},
+    "ltoi300": {"M1": (20, 0), "M2": (22, 0)},
 }
 
 
@@ -119,4 +125,23 @@ def test_generic_gs_gsg_pads_resolve(pdk_name: str, cell_name: str) -> None:
     info = port.layer_info
     assert (info.layer, info.datatype) == PAD_LAYER[pdk_name], (
         f"{pdk_name}:generic {cell_name} on {info}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("pdk_name", "layer_name"),
+    [(p, layer) for p, layers in PAD_LAYER_OPTIONS.items() for layer in layers],
+)
+@pytest.mark.parametrize("cell_name", ["pad", "pad_gs", "pad_gsg"])
+def test_landing_pad_layer_options(
+    pdk_name: str, layer_name: str, cell_name: str
+) -> None:
+    """Landing pads must be placeable on every available metal."""
+    mod = _activate(pdk_name)
+    layer = getattr(mod.LAYER, layer_name)
+    pad = getattr(mod.cells, cell_name)(layer=layer)
+    port = _a_port(pad)
+    info = port.layer_info
+    assert (info.layer, info.datatype) == PAD_LAYER_OPTIONS[pdk_name][layer_name], (
+        f"{pdk_name}:{cell_name}(layer={layer_name}) on {info}"
     )
