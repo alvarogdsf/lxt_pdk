@@ -35,6 +35,10 @@ Layer stack levels `metal1`, `via`, `metal2` for **both** technologies.
 | `via` | Au | 1.2 µm | 0.8 µm | 0.7 µm |
 | `metal2` | Au | 3.0 µm | 2.0 µm | 1.9 µm |
 
+Proposed via lateral size (not encoded in the `LayerLevel`, which only carries
+height): **~5 µm square/round**, with enclosure of ~1 µm on M1/M2. To be
+confirmed.
+
 New layers for LNOI400 (proposed, pending LXT):
 
 | Layer | GDS |
