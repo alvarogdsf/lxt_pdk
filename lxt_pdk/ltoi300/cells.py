@@ -1,10 +1,14 @@
 
+from functools import partial
+
 import gdsfactory as gf
 import numpy as np
 from gdsfactory.routing import route_quad
 from gdsfactory.typings import (
     AngleInDegrees,
+    ComponentSpec,
     CrossSectionSpec,
+    Float2,
     Ints,
     LayerSpec,
     LayerSpecs,
@@ -16,6 +20,9 @@ from lxt_pdk.ltoi300._builders.edge_couplers import (
 )
 from lxt_pdk.ltoi300._builders.edge_couplers import (
     build_oband_ltoi300_edge_coupler as _build_oband_ltoi300_edge_coupler,
+)
+from lxt_pdk.ltoi300._builders.grating_couplers import (
+    build_gc_focusing_1550 as _build_gc_focusing_1550,
 )
 from lxt_pdk.ltoi300._builders.mmis import (
     build_mmi1x2_cband as _build_mmi1x2_cband,
@@ -74,7 +81,7 @@ from lxt_pdk.ltoi300._utils.spline import (  # noqa: F401
     bend_S_spline,
     bend_S_spline_varying_width,
 )
-from lxt_pdk.ltoi300.tech import LAYER, gs, gsg, xs_rwg700, xs_rwg900
+from lxt_pdk.ltoi300.tech import LAYER, gs, gsg, xs_rwg700, xs_rwg900, xs_uni_cpw
 
 ############################################
 ############# O-band cells #################
@@ -1524,3 +1531,466 @@ def heater_straight_single(
     c.add_port(name="e1", port=bps.ports["e11"])
     c.add_port(name="e2", port=bps.ports["e12"])
     return c
+
+
+@gf.cell(tags=["cells"])
+def CPW_pad_linear(
+    start_width: float = 80.0,
+    length_straight: float = 10.0,
+    length_tapered: float = 190.0,
+    cross_section: CrossSectionSpec = "xs_uni_cpw",
+) -> gf.Component:
+    """RF access line for high-frequency GSG probes. The probe pad maintains a
+    fixed gap/central conductor ratio across its length, to achieve a good
+
+    @tags lnoi400-gsg
+
+    Args:
+        start_width: 80.0.
+        length_straight: 10.0.
+        length_tapered: 190.0.
+        cross_section: "xs_uni_cpw".
+    impedance matching."""
+
+    xs_cpw = (
+        gf.get_cross_section(cross_section, ground_planes_width=250.0)
+        if isinstance(cross_section, str)
+        else gf.get_cross_section(cross_section)
+    )
+
+    # Extract the CPW cross sectional parameters
+
+    sections = xs_cpw.sections
+    signal_section = [s for s in sections if s.name == "signal"][0]
+    ground_section = [s for s in sections if s.name == "ground_top"][0]
+    end_width = signal_section.width
+    ground_planes_width = ground_section.width
+    end_gap = ground_section.offset - 0.5 * (end_width + ground_planes_width)
+    aspect_ratio = end_width / (end_width + 2 * end_gap)
+
+    # Pad elements generation
+
+    pad = gf.Component()
+
+    start_gap = 0.5 * (aspect_ratio ** (-1) - 1) * start_width
+
+    central_conductor_shape = [
+        (0.0, start_width / 2.0),
+        (length_straight, start_width / 2.0),
+        (length_straight + length_tapered, end_width / 2.0),
+        (length_straight + length_tapered, -end_width / 2.0),
+        (length_straight, -start_width / 2.0),
+        (0.0, -start_width / 2.0),
+    ]
+
+    ground_plane_shape = [
+        (0.0, start_width / 2.0 + start_gap),
+        (length_straight, start_width / 2.0 + start_gap),
+        (length_straight + length_tapered, end_width / 2.0 + end_gap),
+        (
+            length_straight + length_tapered,
+            end_width / 2.0 + end_gap + ground_planes_width,
+        ),
+        (0.0, end_width / 2.0 + end_gap + ground_planes_width),
+    ]
+
+    bottom_ground_shape = [(p[0], -p[1]) for p in ground_plane_shape]
+
+    pad.add_polygon(central_conductor_shape, layer=LAYER.M1)
+    pad.add_polygon(ground_plane_shape, layer=LAYER.M1)
+    pad.add_polygon(bottom_ground_shape, layer=LAYER.M1)
+
+    # Ports definition
+
+    pad.add_port(
+        name="e1",
+        center=(length_straight, 0.0),
+        width=start_width,
+        orientation=180.0,
+        port_type="electrical",
+        layer=LAYER.M1,
+    )
+
+    pad.add_port(
+        name="e2",
+        center=(length_straight + length_tapered, 0.0),
+        width=end_width,
+        orientation=0.0,
+        port_type="electrical",
+        layer=LAYER.M1,
+    )
+
+    # GSG ports at the wide (e1) end
+    gnd_inner = start_width / 2.0 + start_gap
+    gnd_outer = end_width / 2.0 + end_gap + ground_planes_width
+    dbu = 0.001
+    gnd_width = round((gnd_outer - gnd_inner) / (2 * dbu)) * (2 * dbu)
+    gnd_center_y = (gnd_inner + gnd_outer) / 2.0
+
+    pad.add_port(
+        name="S",
+        center=(length_straight, 0.0),
+        width=start_width,
+        orientation=180.0,
+        port_type="electrical",
+        layer=LAYER.M1,
+    )
+    pad.add_port(
+        name="G_top",
+        center=(length_straight, gnd_center_y),
+        width=gnd_width,
+        orientation=180.0,
+        port_type="electrical",
+        layer=LAYER.M1,
+    )
+    pad.add_port(
+        name="G_bot",
+        center=(length_straight, -gnd_center_y),
+        width=gnd_width,
+        orientation=180.0,
+        port_type="electrical",
+        layer=LAYER.M1,
+    )
+
+    return pad
+
+
+####################
+
+
+@gf.cell(tags=["cells"])
+def uni_cpw_straight(
+    length: float = 1000.0,
+    cross_section: CrossSectionSpec = "xs_uni_cpw",
+    signal_width: float = 10.0,
+    gap_width: float = 4.0,
+    ground_planes_width: float = 250.0,
+    bondpad: ComponentSpec = "CPW_pad_linear",
+) -> gf.Component:
+    """A CPW transmission line for microwaves, with a uniform cross section.
+
+    @tags lnoi400-gsg
+
+    Args:
+        length: 1000.0.
+        cross_section: "xs_uni_cpw".
+        signal_width: 10.0.
+        gap_width: 4.0.
+        ground_planes_width: 250.0.
+        bondpad: "CPW_pad_linear".
+    """
+
+    cpw_xs = gf.get_cross_section(
+        cross_section,
+        central_conductor_width=signal_width,
+        gap=gap_width,
+        ground_planes_width=ground_planes_width,
+    )
+    cpw = gf.Component()
+    bp = gf.get_component(bondpad, cross_section=cpw_xs)
+
+    tl = cpw << gf.components.straight(length=length, cross_section=cpw_xs)
+    bp1 = cpw << bp
+    bp2 = cpw << bp
+
+    bp1.connect("e2", tl.ports["e1"])
+    bp2.dmirror()
+    bp2.connect("e2", tl.ports["e2"])
+
+    cpw.add_ports(tl.ports)
+    cpw.add_port(
+        name="bp1",
+        port=bp1.ports["e1"],
+    )
+    cpw.add_port(
+        name="bp2",
+        port=bp2.ports["e1"],
+    )
+    for suffix in ("S", "G_top", "G_bot"):
+        cpw.add_port(name=f"bp1_{suffix}", port=bp1.ports[suffix])
+        cpw.add_port(name=f"bp2_{suffix}", port=bp2.ports[suffix])
+    cpw.flatten()
+
+    return cpw
+
+
+@gf.cell(tags=["cells"])
+def trail_cpw(
+    length: float = 1000.0,
+    signal_width: float = 21,
+    gap_width: float = 4,
+    th: float = 1.5,
+    tl: float = 44.7,
+    tw: float = 7.0,
+    tt: float = 1.5,
+    tc: float = 5.0,
+    ground_planes_width: float = 180.0,
+    rounding_radius: float = 0.5,
+    bondpad: ComponentSpec = "CPW_pad_linear",
+    cross_section: CrossSectionSpec = xs_uni_cpw,
+) -> gf.Component:
+    """A CPW transmission line with periodic T-rails on all electrodes.
+
+    @tags lnoi400-gsg
+
+    Args:
+        length: 1000.0.
+        signal_width: 21.
+        gap_width: 4.
+        th: 1.5.
+        tl: 44.7.
+        tw: 7.0.
+        tt: 1.5.
+        tc: 5.0.
+        ground_planes_width: 180.0.
+        rounding_radius: 0.5.
+        bondpad: "CPW_pad_linear".
+        cross_section: xs_uni_cpw.
+    """
+
+    num_cells = np.floor(length / (tl + tc))
+    gap_width_corrected = gap_width + 2 * th + 2 * tt  # total gap width with T-rails
+
+    # redefine cross section to include T-rails
+    xs_cpw_trail = partial(
+        cross_section,
+        central_conductor_width=signal_width,
+        gap=gap_width_corrected,
+        ground_planes_width=ground_planes_width,
+    )
+
+    cpw = gf.Component()
+    bp = gf.get_component(bondpad, cross_section=xs_cpw_trail)
+    strght = cpw << gf.components.straight(length=length, cross_section=xs_cpw_trail)
+    bp1 = cpw << bp
+    bp2 = cpw << bp
+    bp1.connect("e2", strght.ports["e1"])
+    bp2.dmirror()
+    bp2.connect("e2", strght.ports["e2"])
+    cpw.add_ports(strght.ports)
+
+    cpw.add_port(
+        name="bp1",
+        port=bp1.ports["e1"],
+    )
+    cpw.add_port(
+        name="bp2",
+        port=bp2.ports["e1"],
+    )
+    for suffix in ("S", "G_top", "G_bot"):
+        cpw.add_port(name=f"bp1_{suffix}", port=bp1.ports[suffix])
+        cpw.add_port(name=f"bp2_{suffix}", port=bp2.ports[suffix])
+
+    # Initiate T-rail polygon element. Create a bit more to ensure round corners close to electrodes
+    trailpol = gf.kdb.DPolygon(
+        [
+            (tl, signal_width / 2),
+            (tl, signal_width / 2 - tt),
+            (0, signal_width / 2 - tt),
+            (0, signal_width / 2),
+            (tl / 2 - tw / 2, signal_width / 2),
+            (tl / 2 - tw / 2, signal_width / 2 + th),
+            (0, signal_width / 2 + th),
+            (0, signal_width / 2 + th + tt),
+            (tl, signal_width / 2 + th + tt),
+            (tl, signal_width / 2 + th),
+            (tl / 2 + tw / 2, signal_width / 2 + th),
+            (tl / 2 + tw / 2, signal_width / 2),
+        ]
+    )
+
+    # Create T-rail component
+    trailcomp = gf.Component()
+    _ = trailcomp.add_polygon(trailpol, layer=cross_section().layer)
+
+    # Apply roc to the T-rail corners
+    trailround = gf.Component()
+    rinner = rounding_radius * 1000  # 	The circle radius of inner corners (in nm).
+    router = rounding_radius * 1000  # 	The circle radius of outer corners (in nm).
+    n = 30  # 	The number of points per full circle.
+
+    for layer, polygons in trailcomp.get_polygons().items():
+        for p in polygons:
+            p_round = p.round_corners(rinner, router, n)
+            trailround.add_polygon(p_round, layer=layer)
+
+    # Create T-rail unit cell
+    trail_uc = gf.Component()
+    inc_t1 = trail_uc << trailround
+    inc_t2 = trail_uc << trailround
+    inc_t2.dmovey(gap_width_corrected - th)
+    inc_t3 = trail_uc << trailround
+    inc_t3.dmovey(-signal_width - th)
+    inc_t4 = trail_uc << trailround
+    inc_t4.dmovey(-signal_width - gap_width_corrected)
+
+    # Place T-rails symmetrically w/r to bondpads
+
+    dl_tr = 0.5 * (length - num_cells * tl - (num_cells - 1) * tc)
+
+    [ref.dmovex(dl_tr) for ref in (inc_t1, inc_t2, inc_t3, inc_t4)]
+
+    # Duplicate cell
+    cpw.add_ref(
+        trail_uc,
+        columns=num_cells,
+        rows=1,
+        column_pitch=tl + tc,
+    )
+
+    cpw.flatten()
+
+    return cpw
+
+
+###################
+
+
+@gf.cell(tags=["die"])
+def die_phix_rf(
+    xsize: float = 10e3,
+    ysize: float = 5e3,
+    nfibers: int = 16,
+    npads: int | None = 57,
+    npads_rf: int = 6,
+    fiber_pitch: float = 127.0,
+    pad_pitch: float = 150.0,
+    pad_pitch_gsg: float = 720.0,
+    edge_coupler: ComponentSpec | None = partial(
+        double_linear_inverse_taper_mirror, input_ext=30.0
+    ),
+    grating_coupler: ComponentSpec | None = None,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    pad: ComponentSpec = "pad",
+    pad_gsg: ComponentSpec = "pad_gsg",
+    edge_to_pad_distance: float = 200.0,
+    edge_coupler_keepout: float = 1200.0,
+    pad_port_name_top: str = "e4",
+    pad_port_name_bot: str = "e2",
+    layer_fiducial: LayerSpec = "LT_RIDGE",
+    layer_ruler: LayerSpec = "LT_RIDGE",
+    ruler_yoffset: float = 0,
+    ruler_xoffset: float = 0,
+    fiber_coupler_xoffset: float = 5.0,
+    with_right_fiber_coupler: bool = True,
+    with_left_fiber_coupler: bool = False,
+    text_offset: Float2 = (-40, 20),
+    text: ComponentSpec | None = "text_rectangular",
+    xoffset_dc_pads: float = -100,
+    xoffset_rf_pads: float = 50.0,
+    exclusion_zone_width: float = 50.0,
+) -> gf.Component:
+    """Die with east west edge couplers and RF pads on north and south.
+
+    @tags lnoi400-chip-edge
+
+    The physical chip edge is the outside of CHIP_EXCLUSION_ZONE (6/1),
+    not CHIP_CONTOUR (6/0). The default facet overhang is 5 um regardless
+    of the coupler's straight tip length. This PHIX ADK assumes polishing,
+    so its default mirrored coupler uses 30 um of straight tip. There are
+    57 DC pads on each of the north and south sides.
+
+    Args:
+        xsize: Nominal die x size in um, subject to chip_frame size snapping.
+        ysize: Nominal die y size in um, subject to chip_frame size snapping.
+        nfibers: number of fibers.
+        npads: Number of DC pads per north/south side, default 57. Pass None
+            to compute from xsize, edge_coupler_keepout, and pad_pitch.
+        npads_rf: number of RF pads.
+        fiber_pitch: of the edge couplers in um.
+        pad_pitch: pitch between pads.
+        pad_pitch_gsg: pitch between gsg pads.
+        edge_coupler: edge coupler component.
+        grating_coupler: grating coupler component.
+        cross_section: waveguide cross_section.
+        pad: pad component.
+        pad_gsg: gsg pad component.
+        edge_to_pad_distance: distance from edge to first pad.
+        edge_coupler_keepout: keepout zone (in um) on each side of the die for the edge coupler / fiducials / routing margins. Used to compute npads.
+        pad_port_name_top: name of the pad port name at the top facing south.
+        pad_port_name_bot: name of the pad port name at the bottom facing north.
+        layer_fiducial: layer for fiducials.
+        layer_ruler: layer for ruler.
+        ruler_yoffset: y offset for ruler.
+        ruler_xoffset: x offset for ruler.
+        fiber_coupler_xoffset: Outward facet offset from layer 6/1, in um.
+            Keep at 5 for the standard singulation geometry, including polishing.
+        with_right_fiber_coupler: if True adds right fiber coupler.
+        with_left_fiber_coupler: if True adds left fiber coupler.
+        text_offset: offset for the text label.
+        text: text component.
+        xoffset_dc_pads: x offset for dc pads.
+        xoffset_rf_pads: RF pad x offset from the left chip contour, in um.
+        exclusion_zone_width: Border between layer 6/0 and physical edge 6/1,
+            in um. Pads retain their offsets relative to layer 6/0.
+    """
+    if npads is None:
+        npads = max(0, min(int((xsize - 2 * edge_coupler_keepout) / pad_pitch) - 1, 60))
+    pad_side_distance = (
+        xsize / 2
+        - npads * pad_pitch / 2
+        + edge_to_pad_distance
+        - pad_pitch / 2
+        + xoffset_dc_pads
+    )
+    d = chip_frame(size=(xsize, ysize), exclusion_zone_width=exclusion_zone_width)
+    # The frame bbox includes the border; preserve pad offsets from layer 6/0.
+    pad_side_distance += exclusion_zone_width
+    edge_to_pad_distance += exclusion_zone_width
+    xoffset_rf_pads += exclusion_zone_width
+    return gf.c.die_frame_phix_rf(
+        die_frame=d,
+        nfibers=nfibers,
+        npads=npads,
+        npads_rf=npads_rf,
+        fiber_pitch=fiber_pitch,
+        pad_pitch=pad_pitch,
+        pad_pitch_gsg=pad_pitch_gsg,
+        edge_coupler=edge_coupler,
+        grating_coupler=grating_coupler,
+        cross_section=cross_section,
+        pad=pad,
+        pad_gsg=pad_gsg,
+        edge_to_pad_distance=edge_to_pad_distance,
+        pad_port_name_top=pad_port_name_top,
+        pad_port_name_bot=pad_port_name_bot,
+        layer_ruler=layer_ruler,
+        layer_fiducial=layer_fiducial,
+        ruler_yoffset=ruler_yoffset,
+        ruler_xoffset=ruler_xoffset,
+        fiber_coupler_xoffset=fiber_coupler_xoffset,
+        with_right_fiber_coupler=with_right_fiber_coupler,
+        with_left_fiber_coupler=with_left_fiber_coupler,
+        text_offset=text_offset,
+        text=text,
+        pad_side_distance=pad_side_distance,
+        xoffset_rf_pads=xoffset_rf_pads,
+    )
+
+
+################
+
+
+###################
+# Grating Couplers
+###################
+
+
+@gf.cell(tags=["cells"])
+def gc_focusing_1550(
+    sleeve_width: float = 4.5,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    waveguide_length: float = 10.0,
+) -> gf.Component:
+    """Focusing grating coupler for 1550 nm (C-band), TE polarization.
+
+    @tags ltoi300-gc
+
+    NOTE: geometry inherited from LNOI400; to be reviewed for the LTOI300
+    process.
+    """
+    return _build_gc_focusing_1550(
+        sleeve_width=sleeve_width,
+        cross_section=cross_section,
+        waveguide_length=waveguide_length,
+    )

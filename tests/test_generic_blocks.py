@@ -25,6 +25,11 @@ GENERIC_BLOCKS = (
     "double_linear_inverse_taper_mirror",
     "heater_straight_single",
     "heater_resistor",
+    "CPW_pad_linear",
+    "uni_cpw_straight",
+    "trail_cpw",
+    "gc_focusing_1550",
+    "die_phix_rf",
 )
 
 
