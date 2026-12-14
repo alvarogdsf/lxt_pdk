@@ -18,13 +18,13 @@ dependencies = [
   "gdsfactoryplus",
   "gplugins[sax]~=2.1.0"
 ]
-description = "Luxtelligence gdsfactory PDK"
-keywords = ["eda", "gdsfactory", "lnoi400", "luxtelligence", "pdk", "photonics", "python"]
+description = "LXT PDK — unofficial Luxtelligence LNOI/LTOI gdsfactory PDK fork"
+keywords = ["eda", "gdsfactory", "lxt_pdk", "lnoi400", "ltoi300", "luxtelligence", "pdk", "photonics", "python"]
 license = { file = "LICENSE" }
-name = "lnoi400"
+name = "lxt_pdk"
 readme = "README.md"
 requires-python = "~=3.12.0"
-version = "2.1.1"
+version = "0.1.0"
 
 [project.optional-dependencies]
 dev = [
@@ -57,7 +57,9 @@ uni_cpw_straight = [["e1", "bp1"], ["e2", "bp2"]]
 timeout = 300
 
 [tool.gdsfactoryplus.pdk]
-name = "lnoi400"
+# NOTE: gdsfactoryplus accepts a single PDK name. Kept in sync with the
+# namespaced PDK in lxt_pdk/lnoi400/__init__.py. Verify DRC/LVS after forking.
+name = "lxt_pdk.lnoi400"
 
 [tool.mypy]
 python_version = "3.11"
@@ -100,7 +102,9 @@ select = [
 "*" = ["*.csv", "*.yaml"]
 
 [tool.setuptools.packages]
-find = { exclude = ["tests", "tests.*", "docs", "docs.*"] }
+# Auto-discover every technology subpackage; adding a new one does not
+# require touching this file.
+find = { include = ["lxt_pdk", "lxt_pdk.*"] }
 
 [tool.tbump]
 
@@ -115,14 +119,14 @@ src = "README.md"
 src = "pyproject.toml"
 
 [[tool.tbump.file]]
-src = "lnoi400/__init__.py"
+src = "lxt_pdk/__init__.py"
 
 [tool.tbump.git]
 message_template = "Bump to {new_version}"
 tag_template = "v{new_version}"
 
 [tool.tbump.version]
-current = "2.1.1"
+current = "0.1.0"
 # Example of a semver regexp.
 # Make sure this matches current_version before
 # using tbump

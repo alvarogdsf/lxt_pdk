@@ -1,5 +1,5 @@
 info: {}
-name: die_phix_rf_X10000_Y5000_N16_N57_NR6_FP127_PP150_PPG720_a1808f63
+name: die_phix_rf_X10000_Y5000_N16_N57_NR6_FP127_PP150_PPG720_7fe6dcca
 ports:
   e1:
     center:
@@ -1191,7 +1191,7 @@ ports:
     width: 1
 settings:
   cross_section: xs_rwg1000
-  edge_coupler: Fdouble_linear_inverse_taper_mirror_Mlnoi400pcells_SIE30
+  edge_coupler: Fdouble_linear_inverse_taper_mirror_Mlxt_pdkplnoi400pcells_SIE30
   edge_coupler_keepout: 1200
   edge_to_pad_distance: 200
   exclusion_zone_width: 50

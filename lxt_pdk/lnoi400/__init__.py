@@ -5,44 +5,44 @@ from gdsfactory.cross_section import get_cross_sections
 from gdsfactory.get_factories import get_cells
 from gdsfactory.pdk import Pdk
 
-from _utils.models import get_models
-from ltoi300 import cells, config, models, tech
-from ltoi300.config import PATH
-from ltoi300.tech import LAYER, LAYER_STACK, LAYER_VIEWS
+from lxt_pdk._utils.models import get_models
+from lxt_pdk.lnoi400 import cells, config, models, tech
+from lxt_pdk.lnoi400.config import PATH
+from lxt_pdk.lnoi400.tech import LAYER, LAYER_STACK, LAYER_VIEWS
 
 _models = get_models(models)
 _cells = get_cells(cells)
 _cross_sections = get_cross_sections(tech)
 
-CONF.pdk = "ltoi300"
+CONF.pdk = "lxt_pdk.lnoi400"
 
-# _routing_strategies = dict(
-#     route_bundle_rwg1000=tech.route_bundle_rwg1000,
-# )
+_routing_strategies = dict(
+    route_bundle_rwg1000=tech.route_bundle_rwg1000,
+)
 
 
 @lru_cache
 def get_pdk() -> Pdk:
-    """Return LXT ltoi300 PDK."""
+    """Return LXT lnoi400 PDK."""
     return Pdk(
-        name="ltoi300",
+        name="lxt_pdk.lnoi400",
         cells=_cells,
         cross_sections=_cross_sections,
         layers=LAYER,
         layer_stack=LAYER_STACK,
         layer_views=LAYER_VIEWS,
         models=_models,
-        # routing_strategies=_routing_strategies,
+        routing_strategies=_routing_strategies,
+        version="1.2.0",
     )
 
 
-def activate_pdk() -> Pdk:
+def activate_pdk() -> None:
     pdk = get_pdk()
     pdk.activate()
-    return pdk
 
 
-PDK = activate_pdk()
+PDK = get_pdk()
 
 __all__ = [
     "LAYER",
@@ -52,6 +52,5 @@ __all__ = [
     "cells",
     "config",
     "tech",
-    "PDK",
 ]
-__version__ = "2.1.1"
+__version__ = "0.1.0"

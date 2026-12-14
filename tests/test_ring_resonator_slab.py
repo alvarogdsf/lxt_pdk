@@ -1,9 +1,9 @@
 import gdsfactory as gf
 import pytest
 
-import ltoi300
-from _utils.optical_resonators import ring
-from ltoi300.tech import LAYER, xs_rwg700, xs_rwg900
+import lxt_pdk.ltoi300 as ltoi300
+from lxt_pdk._utils.optical_resonators import ring
+from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900
 
 
 @pytest.mark.parametrize(

@@ -1,16 +1,21 @@
-# Luxtelligence Process Design Kit (PDK) for gdsfactory
+# LXT PDK — Luxtelligence Process Design Kit (PDK) for gdsfactory
+
+> **Unofficial fork.** This repository is a personal fork of
+> [`gdsfactory/lxt_pdk_gf`](https://github.com/gdsfactory/lxt_pdk_gf). It is not
+> affiliated with or endorsed by Luxtelligence. All upstream component designs,
+> layer stacks and models are © Luxtelligence (MIT). See [`LICENSE`](LICENSE).
 
 Luxtelligence's PDK is built on a lithium tantalate/lithium niobate electro-optic platform, leveraging their large Pockels coefficients for high-speed modulation.
 
 <!-- BADGES:START -->
-[![Docs](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/pages.yml/badge.svg)](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/pages.yml)
-[![Tests](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/test_code.yml/badge.svg)](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/test_code.yml)
-[![DRC](https://github.com/gdsfactory/lxt_pdk_gf/raw/badges/drc.svg)](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/drc.yml)
-[![Model Regression](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/model_regression.yml/badge.svg)](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/model_regression.yml)
-[![Test Coverage](https://github.com/gdsfactory/lxt_pdk_gf/raw/badges/coverage.svg)](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/test_coverage.yml)
-[![Model Coverage](https://github.com/gdsfactory/lxt_pdk_gf/raw/badges/model_coverage.svg)](https://github.com/gdsfactory/lxt_pdk_gf/actions/workflows/model_coverage.yml)
-[![Issues](https://github.com/gdsfactory/lxt_pdk_gf/raw/badges/issues.svg)](https://github.com/gdsfactory/lxt_pdk_gf/issues)
-[![PRs](https://github.com/gdsfactory/lxt_pdk_gf/raw/badges/prs.svg)](https://github.com/gdsfactory/lxt_pdk_gf/pulls)
+[![Docs](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/pages.yml/badge.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/pages.yml)
+[![Tests](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/test_code.yml/badge.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/test_code.yml)
+[![DRC](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/drc.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/drc.yml)
+[![Model Regression](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/model_regression.yml/badge.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/model_regression.yml)
+[![Test Coverage](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/coverage.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/test_coverage.yml)
+[![Model Coverage](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/model_coverage.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/model_coverage.yml)
+[![Issues](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/issues.svg)](https://github.com/YOUR_ORG/lxt_pdk/issues)
+[![PRs](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/prs.svg)](https://github.com/YOUR_ORG/lxt_pdk/pulls)
 <!-- BADGES:END -->
 
 
@@ -18,7 +23,7 @@ Luxtelligence's PDK is built on a lithium tantalate/lithium niobate electro-opti
 
 [Luxtelligence](https://luxtelligence.ai/) Process Design Kit (PDK) for gdsfactory. The Luxtelligence PDK contains a library of components that facilitate the design of photonic integrated circuits for Luxtelligence's foundry service. The PDK includes both electrical and optical building blocks that leverage Lithium Tantalate and Lithium Niobate's electro-optic effect and attractive optical properties. Each building block consists of a geometrical layout, defining the starting point for microfabrication of the integrated circuit, and a compact circuit model that approximates the real frequency-domain behaviour of the component.
 
-The `lxt_pdk_gf` PDK is released open-source to allow users to easily evaluate a sample of what Luxtelligence has to offer. Please [contact us](mailto:foundry@luxtelligence.ai) for information on advanced building blocks and variations on the standard PDK geometry.
+The `lxt_pdk` package is released open-source to allow users to easily evaluate a sample of what Luxtelligence has to offer. Please [contact Luxtelligence](mailto:foundry@luxtelligence.ai) for information on advanced building blocks and variations on the standard PDK geometry.
 
 ## Installation
 
@@ -29,8 +34,8 @@ Python 3.12 is required. We recommend [VSCode](https://code.visualstudio.com/) o
 If you do not have Python installed, you can [download Anaconda](https://www.anaconda.com/download/). Once Python is available, clone the repository and install the package in editable mode:
 
 ```
-git clone https://github.com/Luxtelligence/lxt_pdk_gf.git
-cd lxt_pdk_gf
+git clone https://github.com/YOUR_ORG/lxt_pdk.git
+cd lxt_pdk
 pip install -e .
 python install_tech.py
 ```
@@ -39,13 +44,13 @@ Restart KLayout afterwards to ensure the newly installed technology appears.
 
 ## KLayout Layer Properties
 
-Each PDK has a `klayout/` folder containing `.lyp` layer property files (e.g. `ltoi300/klayout/` and `lnoi400/klayout/`). These files define the colours, fill patterns, and display names for every process layer.
+Each PDK has a `klayout/` folder containing `.lyp` layer property files (e.g. `lxt_pdk/ltoi300/klayout/` and `lxt_pdk/lnoi400/klayout/`). These files define the colours, fill patterns, and display names for every process layer.
 
 To activate them in KLayout:
 
 1. Open KLayout and go to **File → Setup**.
 2. Navigate to the **Application** section and select **Layer Properties**.
-3. Under **Default layer properties file**, click **Browse** and point it to the `.lyp` file for your PDK (e.g. `lxt_pdk_gf/ltoi300/klayout/ltoi300.lyp`).
+3. Under **Default layer properties file**, click **Browse** and point it to the `.lyp` file for your PDK (e.g. `lxt_pdk/lxt_pdk/ltoi300/klayout/ltoi300.lyp`).
 4. Click **Apply** and **OK**. Restart KLayout to apply the changes.
 
 ## KLayout DRC
@@ -106,8 +111,8 @@ singulation default. For a die without polishing, explicitly select that
 shorter straight:
 
 ```python
-import lnoi400
-from lnoi400 import cells
+import lxt_pdk.lnoi400 as lnoi400
+from lxt_pdk.lnoi400 import cells
 
 lnoi400.PDK.activate()
 die = cells.die_phix_rf(
@@ -130,11 +135,11 @@ of 5000, 10000, and 20000 µm map to layer-6/0 extents of 4950, 10000, and
 5000-by-5000 µm die is unsupported. Layer 6/1 adds `exclusion_zone_width` on
 each side. Pad offsets remain referenced to layer 6/0.
 
-After installing the PDK, you can verify that it is working correctly by running the Jupyter notebooks in the [docs/notebooks](https://github.com/Luxtelligence/lxt_pdk_gf/tree/main/docs/notebooks) folder.
+After installing the PDK, you can verify that it is working correctly by running the Jupyter notebooks in the [docs/notebooks](https://github.com/YOUR_ORG/lxt_pdk/tree/main/docs/notebooks) folder.
 
 ## Documentation
 
-- [PDK documentation](https://luxtelligence.github.io/lxt_pdk_gf/)
+- [PDK documentation](https://YOUR_ORG.github.io/lxt_pdk/)
 - [gdsfactory documentation](https://gdsfactory.github.io/gdsfactory/)
 
 ## Pre-commit

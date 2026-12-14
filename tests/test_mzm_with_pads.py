@@ -1,7 +1,7 @@
 import gdsfactory as gf
 import klayout.db as kdb
 
-from lnoi400 import PDK
+from lxt_pdk.lnoi400 import PDK
 
 
 def test_mzm_gsg_ports_preserve_legacy_electrical_ports():

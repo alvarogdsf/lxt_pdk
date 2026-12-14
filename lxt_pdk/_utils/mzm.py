@@ -4,9 +4,9 @@ import gdsfactory as gf
 from gdsfactory.cross_section import CrossSection
 from gdsfactory.typings import CrossSectionSpec
 
-from _utils.bends import L_turn_bend, bend_S_spline
-from _utils.cross_section import get_cpw_from_xs
-from _utils.gsg_rf import cpw_pad, get_pad_xs, straight_cpw, trail_cpw
+from lxt_pdk._utils.bends import L_turn_bend, bend_S_spline
+from lxt_pdk._utils.cross_section import get_cpw_from_xs
+from lxt_pdk._utils.gsg_rf import cpw_pad, get_pad_xs, straight_cpw, trail_cpw
 
 
 @gf.cell(tags=["mzm"])
@@ -482,8 +482,8 @@ def base_mzm(
 
 
 if __name__ == "__main__":
-    from ltoi300.cells import mmi2x2_oband
-    from ltoi300.tech import xs_rwg700, xs_uni_cpw
+    from lxt_pdk.ltoi300.cells import mmi2x2_oband
+    from lxt_pdk.ltoi300.tech import xs_rwg700, xs_uni_cpw
 
     mmi = mmi2x2_oband()
     mzm = base_mzm(

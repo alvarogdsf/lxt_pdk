@@ -15,7 +15,7 @@ from gdsfactory.technology import (
 )
 from gdsfactory.typings import Layer, LayerSpec
 
-from lnoi400.config import PATH
+from lxt_pdk.lnoi400.config import PATH
 
 nm = 1e-3
 ridge_thickness = 200 * nm

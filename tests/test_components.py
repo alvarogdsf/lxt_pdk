@@ -10,8 +10,8 @@ import pytest
 from pytest_regressions.data_regression import DataRegressionFixture
 from pytest_regressions.ndarrays_regression import NDArraysRegressionFixture
 
-import lnoi400
-import ltoi300
+import lxt_pdk.lnoi400 as lnoi400
+import lxt_pdk.ltoi300 as ltoi300
 
 pdks = {
     "lnoi400": lnoi400.PDK,

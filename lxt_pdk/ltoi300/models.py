@@ -7,8 +7,8 @@ from gplugins.sax.models import phase_shifter as _phase_shifter
 from gplugins.sax.models import straight as __straight
 from numpy.typing import NDArray
 
-import ltoi300
-from _utils.models import (
+import lxt_pdk.ltoi300 as ltoi300
+from lxt_pdk._utils.models import (
     _1in_2out_symmetric_poly_model,
     _2in_2out_symmetric_poly_model,
 )

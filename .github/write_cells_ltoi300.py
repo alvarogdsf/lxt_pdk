@@ -12,8 +12,8 @@ from gdsfactory.serialization import clean_value_json
 
 mpl.use("Agg")
 
-from ltoi300 import _cells as cells
-from ltoi300.config import PATH
+from lxt_pdk.ltoi300 import _cells as cells
+from lxt_pdk.ltoi300.config import PATH
 
 
 def _can_resolve(module_path: str, name: str) -> bool:
@@ -31,8 +31,8 @@ def _can_resolve(module_path: str, name: str) -> bool:
         return False
 
 
-filepath = PATH.repo / "docs" / "cells_ltoi300.md"
-kwasm_dir = PATH.repo / "docs" / "kwasm"
+filepath = PATH.root / "docs" / "cells_ltoi300.md"
+kwasm_dir = PATH.root / "docs" / "kwasm"
 gds_dir = kwasm_dir / "gds"
 
 skip = {}
@@ -48,7 +48,7 @@ def _setup_kwasm_viewer() -> None:
     gds_dir.mkdir(parents=True)
     template = kwasm.embed._read_artifacts()
     template = template.replace("KWASM_GDS_B64", "")
-    lyp_path = PATH.repo / "ltoi300" / "klayout" / "ltoi300.lyp"
+    lyp_path = PATH.root / "lxt_pdk" / "ltoi300" / "klayout" / "ltoi300.lyp"
     if lyp_path.exists():
         lyp_b64 = base64.b64encode(lyp_path.read_bytes()).decode("ascii")
         template = template.replace("KWASM_LYP_B64", lyp_b64)
@@ -108,15 +108,15 @@ Cells ltoi300
                 and p not in skip_settings
             ]
         )
-        resolved = _can_resolve("ltoi300.cells", name)
+        resolved = _can_resolve("lxt_pdk.ltoi300.cells", name)
         if name in skip_plot:
             f.write(f"\n\n## {name}\n\n")
             if resolved:
-                f.write(f"\n::: ltoi300.cells.{name}\n\n")
+                f.write(f"\n::: lxt_pdk.ltoi300.cells.{name}\n\n")
         else:
             f.write(f"\n\n## {name}\n\n")
             if resolved:
-                f.write(f"\n::: ltoi300.cells.{name}\n\n")
+                f.write(f"\n::: lxt_pdk.ltoi300.cells.{name}\n\n")
             has_gds = _write_gds(name, kwargs)
             if has_gds:
                 f.write('=== "Static"\n\n')
@@ -129,7 +129,7 @@ Cells ltoi300
                 )
             f.write(
                 f"""```python
-import ltoi300
+from lxt_pdk import ltoi300
 
 c = ltoi300.cells.{name}({kwargs}).copy()
 c.draw_ports()

@@ -1,8 +1,8 @@
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec
 
-from _utils.bends import bend_euler_tapered
-from _utils.cross_section import get_slab_extension
+from lxt_pdk._utils.bends import bend_euler_tapered
+from lxt_pdk._utils.cross_section import get_slab_extension
 
 
 @gf.cell(tags=["optical_resonators"])
@@ -169,7 +169,7 @@ def racetrack_resonator(
 
 
 if __name__ == "__main__":
-    from ltoi300.tech import xs_rwg900
+    from lxt_pdk.ltoi300.tech import xs_rwg900
 
     xs_bus = xs_rwg900()
     xs_ring = xs_rwg900()

@@ -11,8 +11,8 @@ from gdsfactory.technology import (
 )
 from gdsfactory.typings import Layer, LayerSpec
 
-from _utils.cross_section import ridge_wg, slab_etch_cross_section
-from ltoi300.config import PATH
+from lxt_pdk._utils.cross_section import ridge_wg, slab_etch_cross_section
+from lxt_pdk.ltoi300.config import PATH
 
 nm = 1e-3
 ridge_thickness = 180 * nm

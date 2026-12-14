@@ -1,7 +1,7 @@
-lnoi400
+lxt_pdk.lnoi400
 ===================================
 
 Config
 ---------------------
 
-.. automodule:: lnoi400.config
+.. automodule:: lxt_pdk.lnoi400.config

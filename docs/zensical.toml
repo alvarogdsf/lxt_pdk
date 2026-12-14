@@ -9,8 +9,8 @@ nav = [
   ] }
 ]
 site_dir = "_build/html"
-site_name = "Luxtelligence gdsfactory PDK"
-site_url = "https://gdsfactory.github.io/lxt_pdk_gf"
+site_name = "LXT PDK (unofficial Luxtelligence fork)"
+site_url = "https://YOUR_ORG.github.io/lxt_pdk"
 
 [project.markdown_extensions.pymdownx.snippets]
 

@@ -4,8 +4,8 @@ import gdsfactory as gf
 import klayout.db as kdb
 import pytest
 
-import lnoi400
-from lnoi400 import cells
+import lxt_pdk.lnoi400 as lnoi400
+from lxt_pdk.lnoi400 import cells
 
 
 def test_mirrored_coupler_defaults_to_singulation_length():

@@ -14,17 +14,17 @@ from gdsfactory.typings import (
     Size,
 )
 
-from _utils.chip_floorplan import chip_frame
-from _utils.spline import (
+from lxt_pdk._utils.chip_floorplan import chip_frame
+from lxt_pdk._utils.spline import (
     bend_S_spline,
     bend_S_spline_varying_width,
     spline_clamped_path,
 )
-from lnoi400._builders.grating_couplers import (
+from lxt_pdk.lnoi400._builders.grating_couplers import (
     build_gc_focusing_1550 as _build_gc_focusing_1550,
 )
-from lnoi400.mzm_with_pads import mzm_with_pads  # noqa: F401
-from lnoi400.tech import LAYER, xs_uni_cpw
+from lxt_pdk.lnoi400.mzm_with_pads import mzm_with_pads  # noqa: F401
+from lxt_pdk.lnoi400.tech import LAYER, xs_uni_cpw
 
 ################
 # Straights

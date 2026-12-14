@@ -2,10 +2,10 @@ from typing import Any
 
 import gdsfactory as gf
 
-from _utils.gsg_rf import double_layer_termination
-from _utils.mzm import base_mzm
-from _utils.thermal_phase_shifters import heater_straight_compact
-from ltoi300.tech import LAYER, xs_ht_wire, xs_rwg700, xs_rwg900, xs_uni_cpw
+from lxt_pdk._utils.gsg_rf import double_layer_termination
+from lxt_pdk._utils.mzm import base_mzm
+from lxt_pdk._utils.thermal_phase_shifters import heater_straight_compact
+from lxt_pdk.ltoi300.tech import LAYER, xs_ht_wire, xs_rwg700, xs_rwg900, xs_uni_cpw
 
 ###############################################
 #### Default parameters - band-independent ####
@@ -457,7 +457,7 @@ def _merge(
 
 
 if __name__ == "__main__":
-    from ltoi300.cells import mmi1x2_oband
+    from lxt_pdk.ltoi300.cells import mmi1x2_oband
 
     mzm = build_terminated_mzm_oband(mmi_cell=mmi1x2_oband())
     mzm.show()

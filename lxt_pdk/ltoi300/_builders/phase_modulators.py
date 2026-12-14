@@ -13,9 +13,9 @@ from typing import Any
 
 import gdsfactory as gf
 
-from _utils.gsg_rf import cpw_pad, double_layer_termination, trail_cpw
-from _utils.gsg_rf import straight_cpw as _straight_cpw
-from ltoi300._builders.mzms import (
+from lxt_pdk._utils.gsg_rf import cpw_pad, double_layer_termination, trail_cpw
+from lxt_pdk._utils.gsg_rf import straight_cpw as _straight_cpw
+from lxt_pdk.ltoi300._builders.mzms import (
     DEFAULT_CPW_PAD_PARAMS,
     DEFAULT_CPW_PARAMS_CBAND,
     DEFAULT_CPW_PARAMS_OBAND,
@@ -27,7 +27,7 @@ from ltoi300._builders.mzms import (
     _build_m2_bonding_params,
     _merge,
 )
-from ltoi300.tech import LAYER, xs_rwg700, xs_rwg900, xs_uni_cpw
+from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900, xs_uni_cpw
 
 # ---------------------------------------------------------------------------
 # Default optical-waveguide parameters for a *single-arm* phase modulator.

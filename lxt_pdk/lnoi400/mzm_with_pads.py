@@ -2,7 +2,7 @@ import gdsfactory as gf
 import numpy as np
 from gdsfactory.typings import ComponentSpec
 
-from lnoi400.tech import LAYER
+from lxt_pdk.lnoi400.tech import LAYER
 
 
 def _measure_gsg_edges(component: gf.Component, port_name: str) -> dict:

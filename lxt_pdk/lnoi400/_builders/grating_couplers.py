@@ -3,8 +3,8 @@
 import gdsfactory as gf
 import numpy as np
 
-from _utils.grating_couplers import gc_focusing_arbitrary
-from lnoi400.tech import xs_rwg1000
+from lxt_pdk._utils.grating_couplers import gc_focusing_arbitrary
+from lxt_pdk.lnoi400.tech import xs_rwg1000
 
 
 def build_gc_focusing_1550(

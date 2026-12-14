@@ -8,8 +8,8 @@ from gplugins.sax.models import straight as __straight
 from numpy.typing import NDArray
 from sax.utils import reciprocal
 
-import lnoi400
-from _utils.models import (
+import lxt_pdk.lnoi400 as lnoi400
+from lxt_pdk._utils.models import (
     _1in_2out_symmetric_poly_model,
     _2in_2out_symmetric_poly_model,
     _2port_poly_model,
