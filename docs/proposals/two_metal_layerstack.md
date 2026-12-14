@@ -71,3 +71,29 @@ cells and goldens are unaffected at the layout level.
   can be placed on either metal once the stack is confirmed.
 - The simulation `LayerStack` is only consumed by 3D models, not by the GDS
   regression tests, so this change is non-breaking.
+
+## RF routing (proposal, pending LXT confirmation)
+
+All RF routing runs on the **top metal (M2)**. The lower metal (M1) is only
+used to contact the waveguides and generate the electro-optic effect inside
+components (e.g. an MZM); the route only drops to M1 through **vias at the
+component inputs**, which the component already provides.
+
+To keep a **uniform impedance through straights and bends**, the GS/GSG
+routing cross-sections live on M2 and expose a single signal port on an
+abstract `RF_PORT` layer:
+
+- `gs_rf` / `gsg_rf`: routing cross-sections on M2 (single `RF_PORT` port per
+  end). Bends extrude every conductor along the same arc, so width/gap (and
+  therefore impedance) stay constant.
+- The routed line is a GS/GSG bus: signal + ground traces are drawn together,
+  not routed individually.
+- Registered strategies: `route_bundle_gs`, `route_bundle_gsg`.
+
+The block/pad cross-sections `gs`/`gsg` keep their explicit ground ports for
+component and pad connectivity; routing uses the `*_rf` variants. This mirrors
+how a dedicated RF routing cross-section is used while the component ports stay
+on the actual metal.
+
+Open questions for LXT: target impedance and the exact trace width/gap for the
+routing cross-section, and the M2→M1 via geometry at the component interfaces.

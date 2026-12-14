@@ -19,6 +19,8 @@ CONF.pdk = "lxt_pdk.ltoi300"
 _routing_strategies = dict(
     route_bundle_rwg700=tech.route_bundle_rwg700,
     route_bundle_rwg900=tech.route_bundle_rwg900,
+    route_bundle_gs=tech.route_bundle_gs,
+    route_bundle_gsg=tech.route_bundle_gsg,
 )
 
 

@@ -49,6 +49,7 @@ class LayerMapLTOI300(LayerMap):
     M1: Layer = (20, 0)
     M2: Layer = (22, 0)
     VIA_M1_M2: Layer = (40, 0)  # M1-M2 contact layer (VIA_M1_M2)
+    RF_PORT: Layer = (100, 0)  # abstract RF routing port layer
     VIA_M2_HRL: Layer = (41, 0)  # M2-HRL contact layer (VIA_M2_HRL)
     HRL: Layer = (23, 0)
     WAFER: Layer = (990, 0)
@@ -418,4 +419,83 @@ route_bundle_rwg900 = partial(
     min_straight_taper=100.0,
     on_collision="show_error",
     sbend="bend_s",
+)
+
+
+############################
+# RF routing cross-sections (top metal, single RF_PORT port)
+############################
+
+
+@xsection
+def gsg_rf(
+    trace_width: float = 100,
+    layer: LayerSpec = LAYER.M2,
+    gap: float = 50,
+    radius: float | None = None,
+    **kwargs,
+) -> CrossSection:
+    """GSG RF routing cross section on the top metal (M2).
+
+    Exposes a single signal port on the abstract ``RF_PORT`` layer so that
+    bends carry all three conductors with a constant width/gap (uniform
+    impedance). The lower metal (M1) is only reached through vias at the
+    component inputs.
+    """
+    width = trace_width
+    sections = [
+        Section(
+            name="signal_port",
+            width=width,
+            layer=LAYER.RF_PORT,
+            offset=0,
+            port_names=port_names_electrical,
+            port_types=port_types_electrical,
+        ),
+        Section(name="signal", width=width, layer=layer, offset=0),
+        Section(name="ground_bottom", width=width, layer=layer, offset=-gap - width),
+        Section(name="ground_top", width=width, layer=layer, offset=+gap + width),
+    ]
+    return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
+
+
+@xsection
+def gs_rf(
+    trace_width: float = 100,
+    layer: LayerSpec = LAYER.M2,
+    gap: float = 50,
+    radius: float | None = None,
+    **kwargs,
+) -> CrossSection:
+    """GS RF routing cross section on the top metal (M2)."""
+    width = trace_width
+    sections = [
+        Section(
+            name="signal_port",
+            width=width,
+            layer=LAYER.RF_PORT,
+            offset=0,
+            port_names=port_names_electrical,
+            port_types=port_types_electrical,
+        ),
+        Section(name="signal", width=width, layer=layer, offset=0),
+        Section(name="ground", width=width, layer=layer, offset=gap + width),
+    ]
+    return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
+
+
+route_bundle_gs = partial(
+    gf.routing.route_bundle,
+    cross_section="gs_rf",
+    straight=gf.components.straight,
+    bend=partial(gf.components.bend_circular, allow_min_radius_violation=True),
+    port_type="electrical",
+)
+
+route_bundle_gsg = partial(
+    gf.routing.route_bundle,
+    cross_section="gsg_rf",
+    straight=gf.components.straight,
+    bend=partial(gf.components.bend_circular, allow_min_radius_violation=True),
+    port_type="electrical",
 )
