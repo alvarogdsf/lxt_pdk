@@ -1,0 +1,29 @@
+info:
+  length: 105.208
+name: bend_S_spline_S100_30_CSxs_rwg900_N201_PMspline_clamped_path
+ports:
+  o1:
+    center:
+    - 0
+    - 0
+    layer: LT_RIDGE
+    name: o1
+    orientation: 180
+    port_type: optical
+    width: 0.9
+  o2:
+    center:
+    - 100
+    - 30
+    layer: LT_RIDGE
+    name: o2
+    orientation: 0
+    port_type: optical
+    width: 0.9
+settings:
+  cross_section: xs_rwg900
+  npoints: 201
+  path_method: spline_clamped_path
+  size:
+  - 100
+  - 30

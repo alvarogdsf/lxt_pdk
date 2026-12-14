@@ -1,9 +1,11 @@
 import gdsfactory as gf
+import numpy as np
 from gdsfactory.typings import (
     AngleInDegrees,
     CrossSectionSpec,
     Ints,
     LayerSpec,
+    LayerSpecs,
     Size,
 )
 
@@ -58,8 +60,18 @@ from lxt_pdk.ltoi300._builders.straights import (
 from lxt_pdk.ltoi300._builders.straights import (
     build_straight_rwg2500 as _build_straight_rwg2500,
 )
+from lxt_pdk.ltoi300._utils.bends import (
+    L_turn_bend as _L_turn_bend,
+)
+from lxt_pdk.ltoi300._utils.bends import (
+    S_bend_vert as _S_bend_vert,
+)
 from lxt_pdk.ltoi300._utils.chip_floorplan import chip_frame  # noqa: F401
 from lxt_pdk.ltoi300._utils.optical_resonators import ring_resonator as _ring_resonator
+from lxt_pdk.ltoi300._utils.spline import (  # noqa: F401
+    bend_S_spline,
+    bend_S_spline_varying_width,
+)
 from lxt_pdk.ltoi300.tech import LAYER, gs, gsg, xs_rwg700, xs_rwg900
 
 ############################################
@@ -1115,3 +1127,134 @@ def taper_rf(
         port_type="electrical",
     )
     return c
+
+
+################
+# Generic building blocks (same set as LNOI400)
+################
+
+
+@gf.cell(tags=["cells"])
+def straight(
+    length: float = 10.0,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    **kwargs,
+) -> gf.Component:
+    """Straight waveguide (default C-band)."""
+    return gf.components.straight(length=length, cross_section=cross_section, **kwargs)
+
+
+@gf.cell(tags=["cells"])
+def bend_euler(
+    radius: float | None = None,
+    angle: float = 90.0,
+    p: float = 0.5,
+    width: float | None = None,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    allow_min_radius_violation: bool = False,
+    with_arc_floorplan: bool = True,
+) -> gf.Component:
+    """Euler bend (default C-band)."""
+    return gf.components.bend_euler(
+        radius=radius,
+        angle=angle,
+        p=p,
+        width=width,
+        cross_section=cross_section,
+        allow_min_radius_violation=allow_min_radius_violation,
+        with_arc_floorplan=with_arc_floorplan,
+    )
+
+
+@gf.cell(tags=["cells"])
+def bend_s(
+    size: tuple[float, float] = (11.0, 1.8),
+    npoints: int = 99,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    allow_min_radius_violation: bool = True,
+    width: float | None = None,
+) -> gf.Component:
+    """S-bend (default C-band)."""
+    return gf.components.bend_s(
+        size=size,
+        npoints=npoints,
+        cross_section=cross_section,
+        allow_min_radius_violation=allow_min_radius_violation,
+        width=width,
+    )
+
+
+@gf.cell(tags=["cells"])
+def L_turn_bend(
+    radius: float = 80.0,
+    p: float = 1.0,
+    with_arc_floorplan: bool = True,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    **kwargs,
+) -> gf.Component:
+    """90 degree Euler L-turn bend."""
+    return _L_turn_bend(
+        radius=radius,
+        p=p,
+        with_arc_floorplan=with_arc_floorplan,
+        cross_section=cross_section,
+        **kwargs,
+    )
+
+
+@gf.cell(tags=["cells"])
+def S_bend_vert(
+    v_offset: float = 25.0,
+    h_extent: float = 100.0,
+    dx_straight: float = 5.0,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+) -> gf.Component:
+    """Spline bend that bridges a vertical offset."""
+    return _S_bend_vert(
+        v_offset=v_offset,
+        h_extent=h_extent,
+        dx_straight=dx_straight,
+        cross_section=cross_section,
+    )
+
+
+@gf.cell(tags=["cells"])
+def U_bend_racetrack(
+    v_offset: float = 90.0,
+    p: float = 1.0,
+    with_arc_floorplan: bool = True,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    **kwargs,
+) -> gf.Component:
+    """180 degree U-bend for racetrack resonators."""
+    radius = 0.5 * v_offset
+    npoints = int(np.round(600 * radius / 90.0))
+    return gf.components.bend_euler(
+        radius=radius,
+        angle=180.0,
+        p=p,
+        with_arc_floorplan=with_arc_floorplan,
+        npoints=npoints,
+        cross_section=cross_section,
+        allow_min_radius_violation=True,
+        **kwargs,
+    )
+
+
+@gf.cell(tags=["text"])
+def text_rectangular(
+    text: str = "abc",
+    size: float = 3,
+    justify: str = "left",
+    layer: LayerSpec | None = "LT_RIDGE",
+    layers: LayerSpecs | None = None,
+) -> gf.Component:
+    """Manhattan text."""
+    return gf.c.text_rectangular(
+        text=text,
+        size=size,
+        justify=justify,
+        position=(0.0, 0.0),
+        layer=layer,
+        layers=layers,
+    )

@@ -5,7 +5,7 @@ from gdsfactory.cross_section import (
 )
 from gdsfactory.typings import CrossSectionSpec
 
-from lxt_pdk.lnoi400._utils.spline import (
+from lxt_pdk.ltoi300._utils.spline import (
     bend_S_spline,
     spline_clamped_path,
 )
