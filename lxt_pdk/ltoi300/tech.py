@@ -16,10 +16,10 @@ from gdsfactory.technology import (
 )
 from gdsfactory.typings import Layer, LayerSpec
 
-from lxt_pdk._utils.cross_section import (
+from lxt_pdk.ltoi300._utils.cross_section import (
     ridge_wg as _ridge_wg,
 )
-from lxt_pdk._utils.cross_section import (
+from lxt_pdk.ltoi300._utils.cross_section import (
     slab_etch_cross_section as _slab_etch_cross_section,
 )
 from lxt_pdk.ltoi300.config import PATH

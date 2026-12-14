@@ -7,8 +7,6 @@ from gdsfactory.typings import (
     Size,
 )
 
-from lxt_pdk._utils.chip_floorplan import chip_frame  # noqa: F401
-from lxt_pdk._utils.optical_resonators import ring_resonator as _ring_resonator
 from lxt_pdk.ltoi300._builders.edge_couplers import (
     build_cband_ltoi300_edge_coupler as _build_cband_ltoi300_edge_coupler,
 )
@@ -60,6 +58,8 @@ from lxt_pdk.ltoi300._builders.straights import (
 from lxt_pdk.ltoi300._builders.straights import (
     build_straight_rwg2500 as _build_straight_rwg2500,
 )
+from lxt_pdk.ltoi300._utils.chip_floorplan import chip_frame  # noqa: F401
+from lxt_pdk.ltoi300._utils.optical_resonators import ring_resonator as _ring_resonator
 from lxt_pdk.ltoi300.tech import LAYER, gs, gsg, xs_rwg700, xs_rwg900
 
 ############################################

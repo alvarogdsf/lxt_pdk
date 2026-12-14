@@ -11,7 +11,7 @@ import gdsfactory as gf
 import pytest
 
 from lxt_pdk import lnoi400, ltoi300
-from lxt_pdk._utils.cpw import cpw_impedance
+from lxt_pdk.ltoi300._utils.cpw import cpw_impedance
 
 PDK_MODULES = {"lnoi400": lnoi400, "ltoi300": ltoi300}
 PDK_IDS = list(PDK_MODULES)

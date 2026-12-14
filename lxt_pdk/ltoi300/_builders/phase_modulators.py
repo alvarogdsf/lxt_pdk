@@ -13,8 +13,6 @@ from typing import Any
 
 import gdsfactory as gf
 
-from lxt_pdk._utils.gsg_rf import cpw_pad, double_layer_termination, trail_cpw
-from lxt_pdk._utils.gsg_rf import straight_cpw as _straight_cpw
 from lxt_pdk.ltoi300._builders.mzms import (
     DEFAULT_CPW_PAD_PARAMS,
     DEFAULT_CPW_PARAMS_CBAND,
@@ -27,6 +25,8 @@ from lxt_pdk.ltoi300._builders.mzms import (
     _build_m2_bonding_params,
     _merge,
 )
+from lxt_pdk.ltoi300._utils.gsg_rf import cpw_pad, double_layer_termination, trail_cpw
+from lxt_pdk.ltoi300._utils.gsg_rf import straight_cpw as _straight_cpw
 from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900, xs_uni_cpw
 
 # ---------------------------------------------------------------------------

@@ -2,9 +2,9 @@ from typing import Any
 
 import gdsfactory as gf
 
-from lxt_pdk._utils.gsg_rf import double_layer_termination
-from lxt_pdk._utils.mzm import base_mzm
-from lxt_pdk._utils.thermal_phase_shifters import heater_straight_compact
+from lxt_pdk.ltoi300._utils.gsg_rf import double_layer_termination
+from lxt_pdk.ltoi300._utils.mzm import base_mzm
+from lxt_pdk.ltoi300._utils.thermal_phase_shifters import heater_straight_compact
 from lxt_pdk.ltoi300.tech import LAYER, xs_ht_wire, xs_rwg700, xs_rwg900, xs_uni_cpw
 
 ###############################################

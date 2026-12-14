@@ -1,6 +1,6 @@
 import gdsfactory as gf
 
-from lxt_pdk._utils.edge_couplers import double_layer_ec_custom
+from lxt_pdk.ltoi300._utils.edge_couplers import double_layer_ec_custom
 from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900, xs_swg350
 
 

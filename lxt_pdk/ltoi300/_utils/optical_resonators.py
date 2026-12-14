@@ -1,8 +1,8 @@
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec
 
-from lxt_pdk._utils.bends import bend_euler_tapered
-from lxt_pdk._utils.cross_section import get_slab_extension
+from lxt_pdk.ltoi300._utils.bends import bend_euler_tapered
+from lxt_pdk.ltoi300._utils.cross_section import get_slab_extension
 
 
 @gf.cell(tags=["optical_resonators"])

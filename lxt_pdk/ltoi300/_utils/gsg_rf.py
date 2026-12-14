@@ -8,8 +8,8 @@ from gdsfactory.cross_section import (
 )
 from gdsfactory.typings import CrossSectionSpec, LayerSpec
 
-from lxt_pdk._utils.cell_info import copy_info
-from lxt_pdk._utils.cross_section import get_cpw_from_xs, xs_cpw_single_layer
+from lxt_pdk.ltoi300._utils.cell_info import copy_info
+from lxt_pdk.ltoi300._utils.cross_section import get_cpw_from_xs, xs_cpw_single_layer
 
 
 def _cpw_aspect_ratio(width: float, gap: float) -> float:
@@ -1333,7 +1333,7 @@ def modulation_waveguide(
     taper_length: float = 100.0,
 ) -> gf.Component:
     """A modulation waveguide"""
-    from lxt_pdk._utils.cross_section import _to_xs_spec
+    from lxt_pdk.ltoi300._utils.cross_section import _to_xs_spec
 
     wg = gf.Component()
 

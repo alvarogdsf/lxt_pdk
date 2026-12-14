@@ -2,7 +2,7 @@ import gdsfactory as gf
 import pytest
 
 import lxt_pdk.ltoi300 as ltoi300
-from lxt_pdk._utils.optical_resonators import ring
+from lxt_pdk.ltoi300._utils.optical_resonators import ring
 from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900
 
 

@@ -3,7 +3,7 @@
 import gdsfactory as gf
 import numpy as np
 
-from lxt_pdk._utils.grating_couplers import gc_focusing_arbitrary
+from lxt_pdk.lnoi400._utils.grating_couplers import gc_focusing_arbitrary
 from lxt_pdk.lnoi400.tech import xs_rwg1000
 
 
