@@ -49,32 +49,55 @@ def lxt_test_chip(
     optical_ports: list[tuple[str, object]] = []
 
     # ------------------------------------------------------------------
-    # Optical: ring resonators, each with two edge couplers on the left
+    # Optical: alignment loops at the ends + ring resonators (horizontal bus,
+    # stacked in a column). All fiber outputs on the left edge at a continuous
+    # 127 um standard fiber-array pitch; the routing goes around each ring.
     # ------------------------------------------------------------------
-    y = die_height - 900.0
+    fiber_pitch = 127.0
+    y_top = die_height - 400.0
+    n_fibers = 2 + 2 * len(ring_radii) + 2
+    fiber_y = [y_top - i * fiber_pitch for i in range(n_fibers)]
+
+    def _coupler(index: int):
+        ec = c << gf.get_component("edge_coupler_cband")
+        _place_port(ec, "o1", 0.0, fiber_y[index])
+        return ec
+
+    def _loop(index_in: int, index_out: int, tag: str) -> None:
+        ec_in = _coupler(index_in)
+        ec_out = _coupler(index_out)
+        strategies["route_bundle_rwg900"](
+            component=c, ports1=[ec_in.ports["o2"]], ports2=[ec_out.ports["o2"]]
+        )
+        optical_ports.append((f"o_{tag}_in", ec_in.ports["o1"]))
+        optical_ports.append((f"o_{tag}_out", ec_out.ports["o1"]))
+
+    _loop(0, 1, "align_top")
+
     for index, radius in enumerate(ring_radii):
-        ec_in = c << gf.get_component("edge_coupler_cband")
-        _place_port(ec_in, "o1", 0.0, y)
-        ec_out = c << gf.get_component("edge_coupler_cband")
-        _place_port(ec_out, "o1", 0.0, y - 400.0)
+        i = 2 + 2 * index
+        ec_in = _coupler(i)
+        ec_out = _coupler(i + 1)
 
         ring = c << gf.get_component(
             "ring_resonator_single_mode_point_coupler_cband",
             ring_radius=radius,
-            bus_length=400.0,
+            bus_length=127.0,
         )
-        ring.dmove((3000.0, y - 200.0))
+        ring.rotate(90)  # horizontal bus
+        _place_port(ring, "o2", 2800.0, fiber_y[i])
 
         strategies["route_bundle_rwg900"](
-            component=c, ports1=[ec_in.ports["o2"]], ports2=[ring.ports["o1"]]
+            component=c, ports1=[ec_in.ports["o2"]], ports2=[ring.ports["o2"]]
         )
         strategies["route_bundle_rwg900"](
-            component=c, ports1=[ring.ports["o2"]], ports2=[ec_out.ports["o2"]]
+            component=c, ports1=[ring.ports["o1"]], ports2=[ec_out.ports["o2"]]
         )
 
         optical_ports.append((f"o_ring{index}_in", ec_in.ports["o1"]))
         optical_ports.append((f"o_ring{index}_out", ec_out.ports["o1"]))
-        y -= 1000.0
+
+    _loop(n_fibers - 2, n_fibers - 1, "align_bot")
 
     # ------------------------------------------------------------------
     # MZM: optical to the left, RF (GSG) to the right
@@ -92,7 +115,7 @@ def lxt_test_chip(
     optical_ports.append(("o_mzm_in", ec_mzm_in.ports["o1"]))
 
     ec_mzm_out = c << gf.get_component("edge_coupler_cband")
-    _place_port(ec_mzm_out, "o1", 0.0, 900.0)
+    _place_port(ec_mzm_out, "o1", 0.0, 1500.0 - 127.0)
     strategies["route_bundle_rwg900"](
         component=c, ports1=[mzm.ports["o2"]], ports2=[ec_mzm_out.ports["o2"]]
     )
