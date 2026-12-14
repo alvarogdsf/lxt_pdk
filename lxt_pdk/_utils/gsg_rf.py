@@ -833,6 +833,7 @@ def gsg_pad_curved(
     length_tapered: float,
     length_straight: float,
     ground_pad_width: float,
+    pad_layer: LayerSpec | None = None,
 ) -> gf.Component:
     """Curved pad for CPW lines with curved electrodes following the optical waveguides.
     Helpful for on-slab metalization to avoid additional optical loss.
@@ -861,6 +862,18 @@ def gsg_pad_curved(
 
     pad_xs = get_pad_xs(cpw_xs=cpw_xs, pitch=pitch, ground_pad_width=ground_pad_width)
 
+    # When pad_layer is given the taper is drawn on that layer (e.g. M2) and the
+    # ports live on it too, so the metal only drops to M1 through a via.
+    if pad_layer is not None:
+        pad_width, pad_ground_width, pad_gap, _ = get_cpw_from_xs(pad_xs)
+        pad_xs = xs_cpw_single_layer(
+            central_conductor_width=pad_width,
+            ground_planes_width=pad_ground_width,
+            gap=pad_gap,
+            layer=pad_layer,
+        )
+    port_layer = pad_layer or tl_layer
+
     # New parametric approach: polygon + path cut + waveguide extrude + gap extrusions
     (
         path_upper,
@@ -880,7 +893,7 @@ def gsg_pad_curved(
     )
 
     pad_base = gf.Component()
-    pad_base.add_polygon(full_pts, layer=tl_layer)
+    pad_base.add_polygon(full_pts, layer=port_layer)
 
     # 2. Create parametric gap extrusions along the paths
     xs_gap_upper = gf.CrossSection(sections=(section_gap_upper,))
@@ -895,7 +908,7 @@ def gsg_pad_curved(
         A=pad_base,
         B=gap_extrusion_upper,
         operation="not",
-        layer=tl_layer,
+        layer=port_layer,
     )
 
     # Then subtract lower gap extrusion from the result
@@ -903,14 +916,23 @@ def gsg_pad_curved(
         A=pad_with_upper_cut,
         B=gap_extrusion_lower,
         operation="not",
-        layer=tl_layer,
+        layer=port_layer,
     )
 
     c = gf.Component()
     c << pad_final
+    if pad_layer is None:
+        e2_cross_section = cpw_xs
+    else:
+        e2_cross_section = xs_cpw_single_layer(
+            central_conductor_width=end_width,
+            ground_planes_width=ground_planes_width,
+            gap=end_gap,
+            layer=pad_layer,
+        )
     c.add_port(
         name="e2",
-        cross_section=cpw_xs,
+        cross_section=e2_cross_section,
         orientation=0.0,
         center=(length_straight + length_tapered, 0.0),
         port_type="electrical",
@@ -959,12 +981,18 @@ def cpw_pad(
 
     pad = gf.Component()
 
+    pad_layer = (
+        m2_bonding_pads_params["layer_m2"]
+        if m2_bonding_pads_params is not None
+        else None
+    )
     tl_pad, pad_xs, path_upper, path_lower = gsg_pad_curved(
         cpw_xs=cpw_xs,
         pitch=pitch,
         length_tapered=length_tapered,
         length_straight=length_straight,
         ground_pad_width=ground_pad_width,
+        pad_layer=pad_layer,
     )
     p1 = pad << tl_pad
 
@@ -1008,32 +1036,48 @@ def cpw_pad(
                 + ", ".join(sorted(unknown_keys))
             )
 
-        m2_bonding_pads_component = m2_bonding_pads(
-            pad_xs=pad_xs,
-            layer_m2=m2_bonding_pads_params["layer_m2"],
-            layer_openings=m2_bonding_pads_params["layer_openings"],
-            **{
-                key: m2_bonding_pads_params[key]
-                for key in allowed_optional_keys
-                if key in m2_bonding_pads_params
-            },
-        )
+        layer_m2 = m2_bonding_pads_params["layer_m2"]
+        layer_openings = m2_bonding_pads_params["layer_openings"]
+        opts = {
+            key: m2_bonding_pads_params[key]
+            for key in allowed_optional_keys
+            if key in m2_bonding_pads_params
+        }
 
-        M2_bonding_pads_ref = pad << m2_bonding_pads_component
-        M2_bonding_pads_ref.connect("e2", p1.ports["e1"])
-        pad.add_port(
-            name="e1",
-            port=M2_bonding_pads_ref.ports["e1"],
+        # The pad taper lives on M2. The metal only drops to M1 through a via
+        # at the narrow (CPW) end, so all three conductors taper together.
+        via = pad << via_array(
+            cpw_xs=cpw_xs,
+            layer_openings=layer_openings,
+            layer_m2=layer_m2,
+            opening_offset=opts.get("m1_opening_offset", 2.5),
+            opening_size=opts.get("opening_size", 12.0),
+            separation=opts.get("opening_separation", 12.0),
+            width=opts.get("tl_opening_host_width", 45.0),
         )
-        pad.add_port(
-            name="e3",
-            port=p1.ports["e1"],
+        via.connect("e2", p1.ports["e2"])
+
+        # M2 bonding pad at the wide end.
+        pad_width, pad_ground_width, pad_gap, _ = get_cpw_from_xs(pad_xs)
+        m2_pad_xs = xs_cpw_single_layer(
+            central_conductor_width=pad_width,
+            ground_planes_width=pad_ground_width,
+            gap=pad_gap,
+            layer=layer_m2,
         )
+        m2_pad = pad << gf.components.straight(
+            length=opts.get("m2_pad_length", 80.0),
+            cross_section=m2_pad_xs,
+        )
+        m2_pad.connect("e2", p1.ports["e1"])
+
+        pad.add_port(name="e1", port=m2_pad.ports["e1"])
+        pad.add_port(name="e2", port=via.ports["e1"])
+        pad.add_port(name="e3", port=p1.ports["e1"])
     else:
         # Add ports for electrical connections
         pad.add_port(name="e1", port=p1.ports["e1"])
-
-    pad.add_port(name="e2", port=p1.ports["e2"])
+        pad.add_port(name="e2", port=p1.ports["e2"])
 
     return pad
 

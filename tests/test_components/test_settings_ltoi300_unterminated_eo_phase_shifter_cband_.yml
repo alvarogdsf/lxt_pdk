@@ -21,7 +21,7 @@ ports:
     width: 74.42
   o1:
     center:
-    - -175
+    - -220
     - 50
     layer: LT_RIDGE
     name: o1
@@ -30,7 +30,7 @@ ports:
     width: 0.9
   o2:
     center:
-    - 5175
+    - 5220
     - 50
     layer: LT_RIDGE
     name: o2
