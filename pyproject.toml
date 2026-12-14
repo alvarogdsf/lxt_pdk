@@ -147,13 +147,3 @@ start_string = "<!-- towncrier release notes start -->\n"
 template = ".changelog.d/changelog_template.jinja"
 title_format = "## [{version}](https://github.com/alvarogdsf/lxt_pdk/releases/tag/v{version}) - {project_date}"
 underlines = ["", "", ""]
-
-[tool.uv]
-constraint-dependencies = [
-    # Managed by GDSFactory+: runtime SDK compatibility
-    "gdsfactoryplus>=2.2,<2.4",
-]
-required-environments = [
-    # Managed by GDSFactory+: required interpreter targets (macos-aarch64)
-    "sys_platform == 'darwin' and platform_machine == 'arm64'",
-]
