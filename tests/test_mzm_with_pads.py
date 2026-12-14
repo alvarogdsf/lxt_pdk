@@ -4,21 +4,19 @@ import klayout.db as kdb
 from lxt_pdk.lnoi400 import PDK
 
 
-def test_mzm_gsg_ports_preserve_legacy_electrical_ports():
+def test_mzm_ports_are_gsg_heater_and_optical():
     """@tags lnoi400-gsg
 
-    The MZM keeps legacy aggregate electrical ports alongside GSG ports.
+    The MZM exposes two GSG RF ports, the heater DC ports and the optical I/O,
+    without the individual GSG conductor ports.
     """
     PDK.activate()
 
     component = gf.get_component("mzm_unbalanced_high_speed")
 
-    assert {"e1", "e2", "G1_top", "S1", "G1_bot", "G2_top", "S2", "G2_bot"} <= set(
-        component.ports.get_all_named().keys()
-    )
-    for name in ("G1_top", "S1", "G1_bot", "G2_top", "S2", "G2_bot"):
-        orientation = component.ports[name].orientation
-        assert min(abs(orientation - 0), abs(orientation - 180)) <= 1e-3
+    names = set(component.ports.get_all_named().keys())
+    assert {"e1", "e2", "e3", "e4", "o1", "o2"} <= names
+    assert not {"G1_top", "S1", "G1_bot", "G2_top", "S2", "G2_bot"} & names
 
 
 def test_mzm_with_pads_is_registered_and_builds():

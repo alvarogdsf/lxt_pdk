@@ -1400,7 +1400,7 @@ def mzm_unbalanced(
     rf_pad_length_tapered: float = 300.0,
     bias_tuning_section_length: float = 700.0,
     cpw_cell: ComponentSpec = uni_cpw_straight,
-    with_heater: bool = False,
+    with_heater: bool = True,
     heater_offset: float = 1.2,
     heater_width: float = 1.0,
     heater_pad_size: tuple[float, float] = (75.0, 75.0),
@@ -1555,13 +1555,7 @@ def mzm_unbalanced(
 
     exposed_ports = [
         ("e1", rf_line.ports["bp1"]),
-        ("G1_top", rf_line.ports["bp1_G_top"]),
-        ("S1", rf_line.ports["bp1_S"]),
-        ("G1_bot", rf_line.ports["bp1_G_bot"]),
         ("e2", rf_line.ports["bp2"]),
-        ("G2_top", rf_line.ports["bp2_G_top"]),
-        ("S2", rf_line.ports["bp2_S"]),
-        ("G2_bot", rf_line.ports["bp2_G_bot"]),
     ]
 
     if "1x2" in kwargs["splitter"]:

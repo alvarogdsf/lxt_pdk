@@ -16,63 +16,9 @@ info:
     rf_pad_length_straight: 10
     rf_pad_length_tapered: 300
     rf_pad_start_width: 80
-    with_heater: false
+    with_heater: true
 name: mzm_unbalanced_high_speed
 ports:
-  G1_bot:
-    center:
-    - -300
-    - -139.298
-    layer: TL
-    name: G1_bot
-    orientation: 180
-    port_type: electrical
-    width: 122.404
-  G1_top:
-    center:
-    - -300
-    - 139.298
-    layer: TL
-    name: G1_top
-    orientation: 180
-    port_type: electrical
-    width: 122.404
-  G2_bot:
-    center:
-    - 7800
-    - -139.298
-    layer: TL
-    name: G2_bot
-    orientation: 0
-    port_type: electrical
-    width: 122.404
-  G2_top:
-    center:
-    - 7800
-    - 139.298
-    layer: TL
-    name: G2_top
-    orientation: 0
-    port_type: electrical
-    width: 122.404
-  S1:
-    center:
-    - -300
-    - 0
-    layer: TL
-    name: S1
-    orientation: 180
-    port_type: electrical
-    width: 80
-  S2:
-    center:
-    - 7800
-    - 0
-    layer: TL
-    name: S2
-    orientation: 0
-    port_type: electrical
-    width: 80
   e1:
     center:
     - -300
@@ -91,6 +37,24 @@ ports:
     orientation: 0
     port_type: electrical
     width: 80
+  e3:
+    center:
+    - 7958.5
+    - 229.848
+    layer: HT
+    name: e3
+    orientation: 90
+    port_type: electrical
+    width: 75
+  e4:
+    center:
+    - 8658.5
+    - 229.848
+    layer: HT
+    name: e4
+    orientation: 90
+    port_type: electrical
+    width: 75
   o1:
     center:
     - -603.381
