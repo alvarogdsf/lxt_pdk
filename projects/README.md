@@ -1,7 +1,7 @@
 # Project templates
 
 Each subfolder is a **standalone project pinned to exactly one layerstack** of
-`lxt_pdk`, following the Cornerstone (`cspdk`) model.
+`lxt_pdk`.
 
 ## Rule: one layerstack per project
 

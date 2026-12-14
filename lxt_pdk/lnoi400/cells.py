@@ -1638,7 +1638,7 @@ def text_rectangular(
 @gf.cell(tags=["die"])
 def pad(
     size: Size = (90, 90),
-    layer: LayerSpec = LAYER.TL,
+    layer: LayerSpec = LAYER.M2,
     port_orientation: AngleInDegrees | None = 0,
     port_orientations: Ints | None = (180, 90, 0, -90),
 ) -> gf.Component:
@@ -1663,7 +1663,7 @@ def pad(
 
 
 @gf.cell(tags=["die"])
-def pad_gsg(length: float = 100, layer: LayerSpec = LAYER.TL):
+def pad_gsg(length: float = 100, layer: LayerSpec = LAYER.M2):
     """Returns rectangular RF (GSG) landing pad with ports.
 
     Args:
@@ -1674,7 +1674,7 @@ def pad_gsg(length: float = 100, layer: LayerSpec = LAYER.TL):
 
 
 @gf.cell(tags=["die"])
-def pad_gs(length: float = 100, layer: LayerSpec = LAYER.TL):
+def pad_gs(length: float = 100, layer: LayerSpec = LAYER.M2):
     """Returns rectangular ground-signal (GS) landing pad with ports.
 
     Args:
@@ -1814,7 +1814,7 @@ def die_phix_rf(
 @gf.cell(tags=["metal-routing"])
 def straight_metal(
     length: float = 10.0,
-    cross_section: CrossSectionSpec = "gsg_rf",
+    cross_section: CrossSectionSpec = "gsg",
     width: float | None = None,
 ) -> gf.Component:
     """Straight RF metal line carrying the whole GS/GSG cross-section."""
@@ -1827,7 +1827,7 @@ def straight_metal(
 def bend_metal(
     radius: float = 400.0,
     angle: float = 90.0,
-    cross_section: CrossSectionSpec = "gsg_rf",
+    cross_section: CrossSectionSpec = "gsg",
     width: float | None = None,
 ) -> gf.Component:
     """Circular RF metal bend carrying every cross-section section."""
@@ -1843,7 +1843,7 @@ def bend_metal(
 @gf.cell(tags=["metal-routing"])
 def bend_s_metal(
     size: tuple[float, float] = (11.0, 1.8),
-    cross_section: CrossSectionSpec = "gsg_rf",
+    cross_section: CrossSectionSpec = "gsg",
     width: float | None = None,
 ) -> gf.Component:
     """S-bend RF metal line carrying every cross-section section."""
@@ -1857,7 +1857,25 @@ def bend_s_metal(
 
 @gf.cell(tags=["metal-routing"])
 def wire_corner_sections(
-    cross_section: CrossSectionSpec = "gsg_rf",
+    cross_section: CrossSectionSpec = "gsg",
 ) -> gf.Component:
     """90 degree mitered metal corner replicating every cross-section section."""
     return gf.c.wire_corner_sections(cross_section=cross_section)
+
+
+@gf.cell(tags=["die"])
+def pad_array(
+    columns: int = 6,
+    rows: int = 1,
+    column_pitch: float = 150.0,
+    row_pitch: float = 150.0,
+    layer: LayerSpec = LAYER.M2,
+) -> gf.Component:
+    """Returns an array of DC landing pads on the top metal."""
+    return gf.c.pad_array(
+        columns=columns,
+        rows=rows,
+        column_pitch=column_pitch,
+        row_pitch=row_pitch,
+        layer=layer,
+    )

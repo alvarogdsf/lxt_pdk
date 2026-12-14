@@ -36,18 +36,19 @@ def test_mzm_with_pads_is_registered_and_builds():
     assert component.ports["e2"].port_type == "electrical"
 
 
-def test_mzm_with_pads_ports_touch_three_tl_conductors():
+def test_mzm_with_pads_ports_touch_three_m2_conductors():
     """@tags lnoi400-gsg
 
-    The public pad ports remain on the actual metal after the GSG taper.
+    The public pad ports remain on the actual top metal (M2) after the taper.
     """
     PDK.activate()
     component = gf.get_component("mzm_with_pads")
-    tl = kdb.Region(component.begin_shapes_rec(gf.get_layer("TL"))).merged()
+    metal = kdb.Region(component.begin_shapes_rec(gf.get_layer("M2"))).merged()
 
-    assert tl.size() == 3
+    # Two GSG pads -> six M2 conductors in total (three per pad).
+    assert metal.size() == 6
     for name in ("e1", "e2"):
         port = component.ports[name]
         x = round(port.dcenter[0] / component.kcl.dbu)
         slice_region = kdb.Region(kdb.Box(x - 1, -10_000_000, x + 1, 10_000_000))
-        assert (tl & slice_region).size() == 3
+        assert (metal & slice_region).size() == 3

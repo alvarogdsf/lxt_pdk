@@ -294,37 +294,31 @@ def xs_uni_cpw(
 @xsection
 def gsg(
     trace_width: float = 100,
-    layer: str = "TL",
+    layer: LayerSpec = LAYER.M2,
     gap: float = 50,
     radius: float | None = None,
     **kwargs,
 ) -> CrossSection:
-    """Return GSG cross_section."""
+    """Return GSG RF routing cross_section.
+
+    Routing lives on the top metal (``M2``). The electrical port is an
+    abstract ``RF_PORT`` marker (single signal port per end) so bends carry all
+    three conductors with a constant width/gap (uniform impedance). The lower
+    metal (M1) is only reached through vias at component inputs.
+    """
     width = trace_width
     sections = [
         Section(
+            name="signal_port",
             width=width,
-            layer=layer,
+            layer=LAYER.RF_PORT,
             offset=0,
             port_names=port_names_electrical,
             port_types=port_types_electrical,
         ),
-        Section(
-            width=width,
-            layer=layer,
-            offset=-gap - width,
-            name="ground_bottom",
-            port_names=("g1", "g2"),
-            port_types=port_types_electrical,
-        ),
-        Section(
-            width=width,
-            layer=layer,
-            offset=+gap + width,
-            name="ground_top",
-            port_names=("g3", "g4"),
-            port_types=port_types_electrical,
-        ),
+        Section(name="signal", width=width, layer=layer, offset=0),
+        Section(name="ground_bottom", width=width, layer=layer, offset=-gap - width),
+        Section(name="ground_top", width=width, layer=layer, offset=+gap + width),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 
@@ -332,29 +326,24 @@ def gsg(
 @xsection
 def gs(
     trace_width: float = 100,
-    layer: str = "TL",
+    layer: LayerSpec = LAYER.M2,
     gap: float = 50,
     radius: float | None = None,
     **kwargs,
 ) -> CrossSection:
-    """Return GS (ground-signal) cross_section."""
+    """Return GS RF routing cross_section (top metal M2)."""
     width = trace_width
     sections = [
         Section(
+            name="signal_port",
             width=width,
-            layer=layer,
+            layer=LAYER.RF_PORT,
             offset=0,
             port_names=port_names_electrical,
             port_types=port_types_electrical,
         ),
-        Section(
-            width=width,
-            layer=layer,
-            offset=gap + width,
-            name="ground",
-            port_names=("g1", "g2"),
-            port_types=port_types_electrical,
-        ),
+        Section(name="signal", width=width, layer=layer, offset=0),
+        Section(name="ground", width=width, layer=layer, offset=gap + width),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 
@@ -383,73 +372,55 @@ if __name__ == "__main__":
 
 
 ############################
-# RF routing cross-sections (metal, single RF_PORT port)
+# RF routing strategies (top metal, single RF_PORT port)
 ############################
-
-
-@xsection
-def gsg_rf(
-    trace_width: float = 100,
-    layer: LayerSpec = LAYER.M2,
-    gap: float = 50,
-    radius: float | None = None,
-    **kwargs,
-) -> CrossSection:
-    """GSG RF routing cross section (single ``RF_PORT`` port)."""
-    width = trace_width
-    sections = [
-        Section(
-            name="signal_port",
-            width=width,
-            layer=LAYER.RF_PORT,
-            offset=0,
-            port_names=port_names_electrical,
-            port_types=port_types_electrical,
-        ),
-        Section(name="signal", width=width, layer=layer, offset=0),
-        Section(name="ground_bottom", width=width, layer=layer, offset=-gap - width),
-        Section(name="ground_top", width=width, layer=layer, offset=+gap + width),
-    ]
-    return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
-
-
-@xsection
-def gs_rf(
-    trace_width: float = 100,
-    layer: LayerSpec = LAYER.M2,
-    gap: float = 50,
-    radius: float | None = None,
-    **kwargs,
-) -> CrossSection:
-    """GS RF routing cross section (single ``RF_PORT`` port)."""
-    width = trace_width
-    sections = [
-        Section(
-            name="signal_port",
-            width=width,
-            layer=LAYER.RF_PORT,
-            offset=0,
-            port_names=port_names_electrical,
-            port_types=port_types_electrical,
-        ),
-        Section(name="signal", width=width, layer=layer, offset=0),
-        Section(name="ground", width=width, layer=layer, offset=gap + width),
-    ]
-    return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 
 
 route_bundle_gs = partial(
     gf.routing.route_bundle,
-    cross_section="gs_rf",
+    cross_section="gs",
     straight="straight_metal",
     bend="bend_metal",
     sbend="bend_s_metal",
     port_type="electrical",
 )
 
+
 route_bundle_gsg = partial(
     gf.routing.route_bundle,
-    cross_section="gsg_rf",
+    cross_section="gsg",
+    straight="straight_metal",
+    bend="bend_metal",
+    sbend="bend_s_metal",
+    port_type="electrical",
+)
+
+
+############################
+# DC / electrical routing (single conductor on the top metal)
+############################
+
+
+@xsection
+def metal_routing(
+    width: float = 10.0,
+    layer: LayerSpec = LAYER.M2,
+    radius: float | None = None,
+    **kwargs,
+) -> CrossSection:
+    """Single-conductor metal routing cross section for DC/electrical routes."""
+    return gf.cross_section.strip(
+        width=width,
+        layer=layer,
+        radius=radius or 10.0,
+        port_names=port_names_electrical,
+        port_types=port_types_electrical,
+    )
+
+
+route_bundle_metal = partial(
+    gf.routing.route_bundle,
+    cross_section="metal_routing",
     straight="straight_metal",
     bend="bend_metal",
     sbend="bend_s_metal",

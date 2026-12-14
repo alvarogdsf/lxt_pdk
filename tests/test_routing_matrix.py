@@ -28,7 +28,7 @@ RF_STRATEGIES = {
 
 # Landing-pad metal per technology (default) and available options.
 PAD_LAYER_OPTIONS = {
-    "lnoi400": {"TL": (21, 0)},
+    "lnoi400": {"TL": (21, 0), "M2": (22, 0)},
     "ltoi300": {"M1": (20, 0), "M2": (22, 0)},
 }
 
@@ -127,25 +127,22 @@ def test_rf_routing_strategies_on_top_metal(pdk_name: str, strategy: str) -> Non
 
 
 @pytest.mark.parametrize("pdk_name", PDK_IDS)
-def test_gs_gsg_ground_ports(pdk_name: str) -> None:
-    """GS/GSG block cross-sections expose signal and ground ports."""
-    _activate(pdk_name)
-    gs = gf.components.straight(cross_section="gs", length=50)
-    assert {p.name for p in gs.ports} == {"e1", "e2", "g1", "g2"}
-    gsg = gf.components.straight(cross_section="gsg", length=50)
-    assert {p.name for p in gsg.ports} == {"e1", "e2", "g1", "g2", "g3", "g4"}
-
-
-@pytest.mark.parametrize("pdk_name", PDK_IDS)
-def test_rf_routing_cross_sections_single_port(pdk_name: str) -> None:
-    """RF routing cross-sections expose a single RF_PORT port per end."""
+def test_gs_gsg_rf_routing_single_port(pdk_name: str) -> None:
+    """GS/GSG are the RF routing cross-sections: one RF_PORT port per end."""
     mod = _activate(pdk_name)
-    for xs in ("gs_rf", "gsg_rf"):
+    for xs in ("gs", "gsg"):
         assert xs in mod.PDK.cross_sections, f"{pdk_name} missing {xs}"
         straight = gf.components.straight(cross_section=xs, length=50)
         assert {p.name for p in straight.ports} == {"e1", "e2"}
         info = _a_port(straight).layer_info
-        assert (info.layer, info.datatype) == (100, 0)
+        assert (info.layer, info.datatype) == (100, 0), (
+            f"{pdk_name}:{xs} port on {info}, expected RF_PORT (100/0)"
+        )
+        # Bends must carry every conductor (single port pair).
+        bend = gf.components.bend_circular(
+            radius=400, angle=90, cross_section=xs, allow_min_radius_violation=True
+        )
+        assert {p.name for p in bend.ports} == {"e1", "e2"}
 
 
 @pytest.mark.parametrize("pdk_name", PDK_IDS)
@@ -215,3 +212,35 @@ def test_rf_routing_line_impedance_estimate() -> None:
     """
     z = cpw_impedance(100.0, 50.0, ground_width=100.0)
     assert 30.0 <= z <= 70.0, f"GSG routing line impedance estimate {z:.1f} ohm"
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+def test_dc_metal_routing(pdk_name: str) -> None:
+    """DC routing runs on a single conductor on the top metal."""
+    mod = _activate(pdk_name)
+    assert "metal_routing" in mod.PDK.cross_sections
+
+    straight = gf.components.straight(cross_section="metal_routing", length=50)
+    port = _a_port(straight)
+    assert port.port_type == "electrical"
+    info = port.layer_info
+    assert (info.layer, info.datatype) == PAD_LAYER_OPTIONS[pdk_name]["M2"]
+
+    fn = mod.PDK.routing_strategies["route_bundle_metal"]
+    c = gf.Component(f"dc_{pdk_name}")
+    s1 = c << gf.components.straight(cross_section="metal_routing", length=50)
+    s2 = c << gf.components.straight(cross_section="metal_routing", length=50)
+    s2.move((300, 300))
+    routes = fn(component=c, ports1=[s1.ports[0]], ports2=[s2.ports[0]])
+    assert routes, f"{pdk_name}:route_bundle_metal routed nothing"
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+def test_dc_pad_array(pdk_name: str) -> None:
+    """DC pad array is available and lands on the top metal."""
+    mod = _activate(pdk_name)
+    assert "pad_array" in mod.PDK.cells
+    pads = mod.cells.pad_array(columns=3, rows=2)
+    assert len(pads.ports) == 6
+    info = _a_port(pads).layer_info
+    assert (info.layer, info.datatype) == PAD_LAYER_OPTIONS[pdk_name]["M2"]

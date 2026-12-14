@@ -1,7 +1,7 @@
 info:
   dy: 400
   length: 400
-name: wire_corner_sections_CSgsg_rf
+name: wire_corner_sections_CSgsg
 ports:
   e1:
     center:
@@ -22,4 +22,4 @@ ports:
     port_type: electrical
     width: 100
 settings:
-  cross_section: gsg_rf
+  cross_section: gsg

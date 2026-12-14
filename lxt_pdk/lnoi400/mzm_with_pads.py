@@ -5,7 +5,9 @@ from gdsfactory.typings import ComponentSpec
 from lxt_pdk.lnoi400.tech import LAYER
 
 
-def _measure_gsg_edges(component: gf.Component, port_name: str) -> dict:
+def _measure_gsg_edges(
+    component: gf.Component, port_name: str, layer: tuple[int, int]
+) -> dict:
     """Measure the y-extents of each GSG conductor at a port's x-coordinate.
 
     @tags lnoi400-gsg
@@ -14,7 +16,7 @@ def _measure_gsg_edges(component: gf.Component, port_name: str) -> dict:
     """
     port = component.ports[port_name]
     layout = component.kcl.layout
-    tl_layer = layout.layer(*LAYER.TL)
+    tl_layer = layout.layer(*layer)
     x_port_dbu = round(port.dcenter[0] / component.kcl.dbu)
     region = gf.kdb.Region(component.begin_shapes_rec(tl_layer))
 
@@ -116,12 +118,12 @@ def mzm_with_pads(
     mzm_ref = c << mzm_component
     pad_component = gf.get_component(pad)
 
-    pad_edges_e2 = _measure_gsg_edges(pad_component, "e2")
-    pad_edges_e1 = _measure_gsg_edges(pad_component, "e1")
-    mzm_edges_e1 = _measure_gsg_edges(mzm_component, "e1")
-    mzm_edges_e2 = _measure_gsg_edges(mzm_component, "e2")
+    pad_edges_e2 = _measure_gsg_edges(pad_component, "e2", LAYER.M2)
+    pad_edges_e1 = _measure_gsg_edges(pad_component, "e1", LAYER.M2)
+    mzm_edges_e1 = _measure_gsg_edges(mzm_component, "e1", LAYER.TL)
+    mzm_edges_e2 = _measure_gsg_edges(mzm_component, "e2", LAYER.TL)
 
-    tl_layer = LAYER.TL
+    tl_layer = LAYER.M2
 
     # --- Input side: pad.e2 → taper → MZM.e1 ---
     taper_in = c << _gsg_taper(
@@ -130,10 +132,12 @@ def mzm_with_pads(
         edges_end=mzm_edges_e1,
         layer=tl_layer,
     )
-    taper_in.connect("e2", mzm_ref.ports["e1"], allow_width_mismatch=True)
+    taper_in.connect(
+        "e2", mzm_ref.ports["e1"], allow_width_mismatch=True, allow_layer_mismatch=True
+    )
 
     pad_in = c << pad_component
-    pad_in.connect("e2", taper_in.ports["e1"])
+    pad_in.connect("e2", taper_in.ports["e1"], allow_layer_mismatch=True)
 
     # --- Output side: MZM.e2 → taper → pad.e1 ---
     taper_out = c << _gsg_taper(
@@ -142,10 +146,12 @@ def mzm_with_pads(
         edges_end=pad_edges_e1,
         layer=tl_layer,
     )
-    taper_out.connect("e1", mzm_ref.ports["e2"], allow_width_mismatch=True)
+    taper_out.connect(
+        "e1", mzm_ref.ports["e2"], allow_width_mismatch=True, allow_layer_mismatch=True
+    )
 
     pad_out = c << pad_component
-    pad_out.connect("e1", taper_out.ports["e2"])
+    pad_out.connect("e1", taper_out.ports["e2"], allow_layer_mismatch=True)
 
     # Expose optical ports from the MZM
     c.add_port("o1", port=mzm_ref.ports["o1"])

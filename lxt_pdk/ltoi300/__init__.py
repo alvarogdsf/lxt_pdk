@@ -21,6 +21,7 @@ _routing_strategies = dict(
     route_bundle_rwg900=tech.route_bundle_rwg900,
     route_bundle_gs=tech.route_bundle_gs,
     route_bundle_gsg=tech.route_bundle_gsg,
+    route_bundle_metal=tech.route_bundle_metal,
 )
 
 

@@ -1,0 +1,63 @@
+info: {}
+name: pad_array_C6_R1_CP150_RP150_LM2
+ports:
+  e11:
+    center:
+    - 45
+    - 0
+    layer: M2
+    name: e11
+    orientation: 0
+    port_type: electrical
+    width: 90
+  e12:
+    center:
+    - 195
+    - 0
+    layer: M2
+    name: e12
+    orientation: 0
+    port_type: electrical
+    width: 90
+  e13:
+    center:
+    - 345
+    - 0
+    layer: M2
+    name: e13
+    orientation: 0
+    port_type: electrical
+    width: 90
+  e14:
+    center:
+    - 495
+    - 0
+    layer: M2
+    name: e14
+    orientation: 0
+    port_type: electrical
+    width: 90
+  e15:
+    center:
+    - 645
+    - 0
+    layer: M2
+    name: e15
+    orientation: 0
+    port_type: electrical
+    width: 90
+  e16:
+    center:
+    - 795
+    - 0
+    layer: M2
+    name: e16
+    orientation: 0
+    port_type: electrical
+    width: 90
+settings:
+  column_pitch: 150
+  columns: 6
+  layer: M2
+  row_pitch: 150
+  rows: 1

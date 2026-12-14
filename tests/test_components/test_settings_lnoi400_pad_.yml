@@ -4,13 +4,13 @@ info:
   - 90
   xsize: 90
   ysize: 90
-name: pad_S90_90_LTL_PO0_PO180_90_0_m90
+name: pad_S90_90_LM2_PO0_PO180_90_0_m90
 ports:
   e1:
     center:
     - -45
     - 0
-    layer: TL
+    layer: M2
     name: e1
     orientation: 180
     port_type: electrical
@@ -19,7 +19,7 @@ ports:
     center:
     - 0
     - 45
-    layer: TL
+    layer: M2
     name: e2
     orientation: 90
     port_type: electrical
@@ -28,7 +28,7 @@ ports:
     center:
     - 45
     - 0
-    layer: TL
+    layer: M2
     name: e3
     orientation: 0
     port_type: electrical
@@ -37,7 +37,7 @@ ports:
     center:
     - 0
     - -45
-    layer: TL
+    layer: M2
     name: e4
     orientation: 270
     port_type: electrical
@@ -46,13 +46,13 @@ ports:
     center:
     - 0
     - 0
-    layer: TL
+    layer: M2
     name: pad
     orientation: 0
     port_type: pad
     width: 90
 settings:
-  layer: TL
+  layer: M2
   port_orientation: 0
   port_orientations:
   - 180
