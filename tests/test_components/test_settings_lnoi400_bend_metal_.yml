@@ -15,7 +15,7 @@ ports:
     center:
     - 0
     - 0
-    layer: M2
+    layer: RF_PORT
     name: e1
     orientation: 180
     port_type: electrical
@@ -24,7 +24,7 @@ ports:
     center:
     - 400
     - 400
-    layer: M2
+    layer: RF_PORT
     name: e2
     orientation: 90
     port_type: electrical

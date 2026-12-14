@@ -8,6 +8,21 @@ from lxt_pdk._utils.bends import L_turn_bend, bend_S_spline
 from lxt_pdk._utils.cross_section import get_cpw_from_xs
 from lxt_pdk._utils.gsg_rf import cpw_pad, get_pad_xs, straight_cpw, trail_cpw
 
+# Abstract RF port layer shared by every technology (see each tech LayerMap).
+_RF_PORT = (100, 0)
+
+
+def _add_rf_port(component: gf.Component, name: str, port) -> None:
+    """Add an RF port on the abstract RF layer, keeping the metal geometry."""
+    component.add_port(
+        name=name,
+        center=port.dcenter,
+        width=port.width,
+        orientation=port.orientation,
+        layer=_RF_PORT,
+        port_type=port.port_type,
+    )
+
 
 @gf.cell(tags=["mzm"])
 def optical_combiner_direct(
@@ -387,14 +402,8 @@ def base_mzm(
         combiner2_ref = MZM << combiner2
         combiner2_ref.connect("o3", cpw_ref.ports["o3"])
 
-        MZM.add_port(
-            name="e1",
-            port=pad1_ref.ports["e1"],
-        )
-        MZM.add_port(
-            name="e2",
-            port=cpw_ref.ports["e2"],
-        )
+        _add_rf_port(MZM, "e1", pad1_ref.ports["e1"])
+        _add_rf_port(MZM, "e2", cpw_ref.ports["e2"])
 
     else:
         # Define optical combiner
@@ -428,14 +437,8 @@ def base_mzm(
         combiner2_ref = MZM << combiner2
         combiner2_ref.connect("o3", pad2_ref.ports["o1"])
 
-        MZM.add_port(
-            name="e1",
-            port=pad1_ref.ports["e1"],
-        )
-        MZM.add_port(
-            name="e2",
-            port=pad2_ref.ports["e1"],
-        )
+        _add_rf_port(MZM, "e1", pad1_ref.ports["e1"])
+        _add_rf_port(MZM, "e2", pad2_ref.ports["e1"])
 
     MZM.add_port(
         name="o1",

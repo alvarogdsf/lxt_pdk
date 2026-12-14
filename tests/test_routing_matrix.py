@@ -128,15 +128,16 @@ def test_rf_routing_strategies_on_top_metal(pdk_name: str, strategy: str) -> Non
 
 @pytest.mark.parametrize("pdk_name", PDK_IDS)
 def test_gs_gsg_rf_routing_single_port(pdk_name: str) -> None:
-    """GS/GSG are the RF routing cross-sections: one signal port per end on the
-    top metal (M2), so component RF ports connect without an extra taper."""
+    """GS/GSG are the RF routing cross-sections: one RF_PORT port per end."""
     mod = _activate(pdk_name)
     for xs in ("gs", "gsg"):
         assert xs in mod.PDK.cross_sections, f"{pdk_name} missing {xs}"
         straight = gf.components.straight(cross_section=xs, length=50)
         assert {p.name for p in straight.ports} == {"e1", "e2"}
         info = _a_port(straight).layer_info
-        assert (info.layer, info.datatype) == PAD_LAYER_OPTIONS[pdk_name]["M2"]
+        assert (info.layer, info.datatype) == (100, 0), (
+            f"{pdk_name}:{xs} port on {info}, expected RF_PORT (100/0)"
+        )
         # Bends must carry every conductor (single port pair).
         bend = gf.components.bend_circular(
             radius=400, angle=90, cross_section=xs, allow_min_radius_violation=True

@@ -108,18 +108,19 @@ def test_chip(
         c.add_port(f"rf{index}", port=pad.ports["e2"])
 
     # ------------------------------------------------------------------
-    # DC: pad array on the top edge, ports facing up
+    # DC: individual pads on the top edge, routed to the MZM DC ports
     # ------------------------------------------------------------------
-    dc = c << gf.get_component(
-        "pad_array",
-        columns=8,
-        rows=1,
-        column_pitch=200.0,
-        port_orientation=90,
-    )
-    _place_port(dc, "e11", 4000.0, die_height)
-    for port in dc.ports:
-        c.add_port(port.name, port=port)
+    for index, (mzm_port, x) in enumerate(
+        zip(("e3", "e4", "e5", "e6"), (3400.0, 4000.0, 4600.0, 5200.0))
+    ):
+        pad = c << gf.get_component("pad", size=(120.0, 120.0))
+        _place_port(pad, "e2", x, die_height)
+        strategies["route_bundle_metal"](
+            component=c,
+            ports1=[pad.ports["e4"]],
+            ports2=[mzm.ports[mzm_port]],
+        )
+        c.add_port(f"dc{index}", port=pad.ports["e2"])
 
     # chip optical ports
     for name, port in optical_ports:

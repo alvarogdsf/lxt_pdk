@@ -671,7 +671,7 @@ ports:
     center:
     - -4850
     - 1825
-    layer: M2
+    layer: RF_PORT
     name: e58
     orientation: 0
     port_type: electrical
@@ -680,7 +680,7 @@ ports:
     center:
     - -4850
     - 1105
-    layer: M2
+    layer: RF_PORT
     name: e59
     orientation: 0
     port_type: electrical
@@ -698,7 +698,7 @@ ports:
     center:
     - -4850
     - 385
-    layer: M2
+    layer: RF_PORT
     name: e60
     orientation: 0
     port_type: electrical
@@ -707,7 +707,7 @@ ports:
     center:
     - -4850
     - -335
-    layer: M2
+    layer: RF_PORT
     name: e61
     orientation: 0
     port_type: electrical
@@ -716,7 +716,7 @@ ports:
     center:
     - -4850
     - -1055
-    layer: M2
+    layer: RF_PORT
     name: e62
     orientation: 0
     port_type: electrical
@@ -725,7 +725,7 @@ ports:
     center:
     - -4850
     - -1775
-    layer: M2
+    layer: RF_PORT
     name: e63
     orientation: 0
     port_type: electrical

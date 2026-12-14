@@ -236,7 +236,7 @@ def build_terminated_mzm_oband(
         heater_params=heater_params,
     )
     termination_ref = c << termination
-    termination_ref.connect("e1", mzm_ref.ports["e2"])
+    termination_ref.connect("e1", mzm_ref.ports["e2"], allow_layer_mismatch=True)
     c.add_port(name="_term", port=termination_ref.ports["term"])
     utility_ports = ["ht1_1", "ht1_2", "ht2_1", "ht2_2", "e2"]
     for port in mzm_ref.ports:
@@ -413,7 +413,7 @@ def build_terminated_mzm_cband(
         heater_params=heater_params,
     )
     termination_ref = c << termination
-    termination_ref.connect("e1", mzm_ref.ports["e2"])
+    termination_ref.connect("e1", mzm_ref.ports["e2"], allow_layer_mismatch=True)
     c.add_port(name="_term", port=termination_ref.ports["term"])
     utility_ports = ["ht1_1", "ht1_2", "ht2_1", "ht2_2", "e2"]
     for port in mzm_ref.ports:
