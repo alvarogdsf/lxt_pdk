@@ -59,7 +59,7 @@ ports:
     center:
     - -300
     - 0
-    layer: TL
+    layer: RF_PORT
     name: e1
     orientation: 180
     port_type: electrical
@@ -68,7 +68,7 @@ ports:
     center:
     - 7800
     - 0
-    layer: TL
+    layer: RF_PORT
     name: e2
     orientation: 0
     port_type: electrical

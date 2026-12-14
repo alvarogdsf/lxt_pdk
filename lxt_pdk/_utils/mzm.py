@@ -7,21 +7,7 @@ from gdsfactory.typings import CrossSectionSpec
 from lxt_pdk._utils.bends import L_turn_bend, bend_S_spline
 from lxt_pdk._utils.cross_section import get_cpw_from_xs
 from lxt_pdk._utils.gsg_rf import cpw_pad, get_pad_xs, straight_cpw, trail_cpw
-
-# Abstract RF port layer shared by every technology (see each tech LayerMap).
-_RF_PORT = (100, 0)
-
-
-def _add_rf_port(component: gf.Component, name: str, port) -> None:
-    """Add an RF port on the abstract RF layer, keeping the metal geometry."""
-    component.add_port(
-        name=name,
-        center=port.dcenter,
-        width=port.width,
-        orientation=port.orientation,
-        layer=_RF_PORT,
-        port_type=port.port_type,
-    )
+from lxt_pdk._utils.ports import add_rf_port as _add_rf_port
 
 
 @gf.cell(tags=["mzm"])

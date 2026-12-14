@@ -15,6 +15,7 @@ from gdsfactory.typings import (
 )
 
 from lxt_pdk._utils.chip_floorplan import chip_frame
+from lxt_pdk._utils.ports import add_rf_port
 from lxt_pdk._utils.spline import (
     bend_S_spline,
     bend_S_spline_varying_width,
@@ -1589,7 +1590,11 @@ def mzm_unbalanced(
             ),
         ]
 
-    [mzm.add_port(name=name, port=port) for name, port in exposed_ports]
+    for name, port in exposed_ports:
+        if name in ("e1", "e2"):
+            add_rf_port(mzm, name, port)
+        else:
+            mzm.add_port(name=name, port=port)
     return mzm
 
 
