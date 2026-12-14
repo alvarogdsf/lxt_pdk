@@ -1938,3 +1938,75 @@ def via_stack(
         port_type="electrical",
     )
     return c
+
+
+@gf.cell(tags=["metal-routing"])
+def taper_metal(
+    width1: float = 10.0,
+    width2: float = 10.0,
+    length: float = 50.0,
+) -> gf.Component:
+    """Linear width taper on the top metal (M2) for DC/electrical routing."""
+    c = gf.Component()
+    c.add_polygon(
+        [
+            (0, -width1 / 2),
+            (length, -width2 / 2),
+            (length, width2 / 2),
+            (0, width1 / 2),
+        ],
+        layer=LAYER.M2,
+    )
+    c.add_port(
+        "e1",
+        center=(0, 0),
+        width=width1,
+        orientation=180,
+        layer=LAYER.M2,
+        port_type="electrical",
+    )
+    c.add_port(
+        "e2",
+        center=(length, 0),
+        width=width2,
+        orientation=0,
+        layer=LAYER.M2,
+        port_type="electrical",
+    )
+    return c
+
+
+@gf.cell(tags=["metal-routing"])
+def taper_rf(
+    width1: float = 100.0,
+    width2: float = 100.0,
+    length: float = 100.0,
+) -> gf.Component:
+    """Linear width taper between two RF ports (geometry on M2, ports on RF_PORT)."""
+    c = gf.Component()
+    c.add_polygon(
+        [
+            (0, -width1 / 2),
+            (length, -width2 / 2),
+            (length, width2 / 2),
+            (0, width1 / 2),
+        ],
+        layer=LAYER.M2,
+    )
+    c.add_port(
+        "e1",
+        center=(0, 0),
+        width=width1,
+        orientation=180,
+        layer=LAYER.RF_PORT,
+        port_type="electrical",
+    )
+    c.add_port(
+        "e2",
+        center=(length, 0),
+        width=width2,
+        orientation=0,
+        layer=LAYER.RF_PORT,
+        port_type="electrical",
+    )
+    return c

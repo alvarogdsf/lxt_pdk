@@ -23,6 +23,12 @@ _routing_strategies = dict(
     route_bundle_metal=tech.route_bundle_metal,
 )
 
+# Width tapers so route_bundle never warns about mismatched widths.
+_layer_transitions = {
+    LAYER.RF_PORT: "taper_rf",
+    LAYER.M2: "taper_metal",
+}
+
 
 @lru_cache
 def get_pdk() -> Pdk:
@@ -36,6 +42,7 @@ def get_pdk() -> Pdk:
         layer_views=LAYER_VIEWS,
         models=_models,
         routing_strategies=_routing_strategies,
+        layer_transitions=_layer_transitions,
         version="1.2.0",
     )
 

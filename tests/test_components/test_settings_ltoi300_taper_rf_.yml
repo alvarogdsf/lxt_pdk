@@ -1,0 +1,25 @@
+info: {}
+name: taper_rf_W100_W100_L100
+ports:
+  e1:
+    center:
+    - 0
+    - 0
+    layer: RF_PORT
+    name: e1
+    orientation: 180
+    port_type: electrical
+    width: 100
+  e2:
+    center:
+    - 100
+    - 0
+    layer: RF_PORT
+    name: e2
+    orientation: 0
+    port_type: electrical
+    width: 100
+settings:
+  length: 100
+  width1: 100
+  width2: 100
