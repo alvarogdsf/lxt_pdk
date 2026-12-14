@@ -969,3 +969,55 @@ def pad_array(
         row_pitch=row_pitch,
         layer=layer,
     )
+
+
+################
+# Vias (M1 - M2 stack)
+################
+
+
+@gf.cell(tags=["vias"])
+def via_stack(
+    size: float = 5.0,
+    enclosure: float = 1.0,
+) -> gf.Component:
+    """M1-M2 via with landing pads on both metals (proposal dimensions)."""
+    c = gf.Component()
+    c.add_ref(
+        gf.c.rectangle(
+            size=(size + 2 * enclosure, size + 2 * enclosure),
+            layer=LAYER.M1,
+            centered=True,
+        )
+    )
+    c.add_ref(
+        gf.c.rectangle(
+            size=(size, size),
+            layer=LAYER.VIA_M1_M2,
+            centered=True,
+        )
+    )
+    c.add_ref(
+        gf.c.rectangle(
+            size=(size + 2 * enclosure, size + 2 * enclosure),
+            layer=LAYER.M2,
+            centered=True,
+        )
+    )
+    c.add_port(
+        "e1",
+        center=(0, 0),
+        width=size,
+        orientation=180,
+        layer=LAYER.M1,
+        port_type="electrical",
+    )
+    c.add_port(
+        "e2",
+        center=(0, 0),
+        width=size,
+        orientation=0,
+        layer=LAYER.M2,
+        port_type="electrical",
+    )
+    return c

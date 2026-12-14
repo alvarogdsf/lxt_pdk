@@ -1,0 +1,24 @@
+info: {}
+name: via_stack_S5_E1
+ports:
+  e1:
+    center:
+    - 0
+    - 0
+    layer: M1
+    name: e1
+    orientation: 180
+    port_type: electrical
+    width: 5
+  e2:
+    center:
+    - 0
+    - 0
+    layer: M2
+    name: e2
+    orientation: 0
+    port_type: electrical
+    width: 5
+settings:
+  enclosure: 1
+  size: 5

@@ -46,9 +46,12 @@ class LayerMapLNOI400(LayerMap):
     WAFER: Layer = (990, 0)
 
     # Two-metal routing stack (proposal, pending LXT confirmation).
+    # Same layer numbers as the other technology so both share the stack.
     M1: Layer = (20, 0)
     M2: Layer = (22, 0)
     VIA_M1_M2: Layer = (40, 0)
+    VIA_M2_HRL: Layer = (41, 0)
+    HRL: Layer = (23, 0)
     RF_PORT: Layer = (100, 0)  # abstract RF routing port layer
 
     # AUX

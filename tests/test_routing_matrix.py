@@ -244,3 +244,30 @@ def test_dc_pad_array(pdk_name: str) -> None:
     assert len(pads.ports) == 6
     info = _a_port(pads).layer_info
     assert (info.layer, info.datatype) == PAD_LAYER_OPTIONS[pdk_name]["M2"]
+
+
+def test_metal_via_layers_match_between_techs() -> None:
+    """Both technologies share the same metal/via layer numbers."""
+    layers = {}
+    for name, mod in PDK_MODULES.items():
+        layers[name] = {
+            key: tuple(getattr(mod.LAYER, key)) for key in mod.LAYER.__members__
+        }
+    shared = ("M1", "M2", "VIA_M1_M2", "VIA_M2_HRL", "HRL", "RF_PORT")
+    for key in shared:
+        assert key in layers["lnoi400"], f"lnoi400 missing {key}"
+        assert key in layers["ltoi300"], f"ltoi300 missing {key}"
+        assert layers["lnoi400"][key] == layers["ltoi300"][key], (
+            f"{key}: lnoi400={layers['lnoi400'][key]} ltoi300={layers['ltoi300'][key]}"
+        )
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+def test_via_stack(pdk_name: str) -> None:
+    """The M1-M2 via stack is available with ports on both metals."""
+    mod = _activate(pdk_name)
+    assert "via_stack" in mod.PDK.cells
+    via = mod.cells.via_stack()
+    ports = {p.name: (p.layer_info.layer, p.layer_info.datatype) for p in via.ports}
+    assert ports["e1"] == PAD_LAYER_OPTIONS[pdk_name]["M2"] or ports["e1"] == (20, 0)
+    assert ports["e2"] == (22, 0)
