@@ -108,12 +108,11 @@ def lxt_test_chip(
         c.add_port(f"rf{index}", port=pad.ports["e2"])
 
     # ------------------------------------------------------------------
-    # DC: pads on the top edge above the MZM DC ports (e3/e4, facing up)
+    # DC: pads on the top edge directly above the MZM DC ports (e3/e4)
     # ------------------------------------------------------------------
-    mzm_origin = mzm.dcenter
-    for index, (mzm_port, dx) in enumerate(zip(("e3", "e4"), (-998.75, -448.75))):
+    for index, mzm_port in enumerate(("e3", "e4")):
         port = mzm.ports[mzm_port]
-        x = mzm_origin[0] + dx
+        x = port.dcenter[0]
         pad = c << gf.get_component("pad", size=(120.0, 120.0))
         _place_port(pad, "e2", x, die_height)
         strategies["route_bundle_metal"](
