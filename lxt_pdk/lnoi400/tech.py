@@ -26,6 +26,13 @@ tl_separation = 1000 * nm
 tl_thickness = 900 * nm
 substrate_thickness = 10_000 * nm
 
+# Two-metal routing stack (proposal, pending LXT confirmation).
+# Dimensions are provisional and intentionally not traced to any source here.
+m1_thickness = 0.3  # thin lower metal (electrodes / routing)
+m2_thickness = 3.0  # thick upper metal (RF / bonding)
+via_height = 1.2  # inter-metal dielectric between M1 and M2
+m1_zmin = slab_thickness + ridge_thickness + 0.1
+
 
 class LayerMapLNOI400(LayerMap):
     """Layer map for LXT lnoi400 technology."""
@@ -37,6 +44,11 @@ class LayerMapLNOI400(LayerMap):
     TL: Layer = (21, 0)
     HT: Layer = (21, 1)
     WAFER: Layer = (990, 0)
+
+    # Two-metal routing stack (proposal, pending LXT confirmation).
+    M1: Layer = (20, 0)
+    M2: Layer = (22, 0)
+    VIA_M1_M2: Layer = (40, 0)
 
     # AUX
 
@@ -61,8 +73,6 @@ LAYER = LayerMapLNOI400
 
 def get_layer_stack() -> LayerStack:
     """Return lnoi400 LayerStack."""
-
-    zmin_electrodes = slab_thickness + ridge_thickness + tl_separation
 
     lstack = LayerStack(
         layers=dict(
@@ -105,19 +115,26 @@ def get_layer_stack() -> LayerStack:
                 thickness=thickness_clad,
                 mesh_order=99,
             ),
-            tl=LayerLevel(
-                layer=LogicalLayer(layer=LAYER.TL),
-                thickness=tl_thickness,
-                zmin=zmin_electrodes,
-                material="tl_metal",
+            metal1=LayerLevel(
+                layer=LogicalLayer(layer=LAYER.M1),
+                thickness=m1_thickness,
+                zmin=m1_zmin,
+                material="au",
                 mesh_order=6,
             ),
-            ht=LayerLevel(
-                layer=LogicalLayer(layer=LAYER.HT),
-                thickness=tl_thickness,
-                zmin=zmin_electrodes,
-                material="tl_metal",
+            via=LayerLevel(
+                layer=LogicalLayer(layer=LAYER.VIA_M1_M2),
+                thickness=via_height,
+                zmin=m1_zmin + m1_thickness,
+                material="au",
                 mesh_order=7,
+            ),
+            metal2=LayerLevel(
+                layer=LogicalLayer(layer=LAYER.M2),
+                thickness=m2_thickness,
+                zmin=m1_zmin + m1_thickness + via_height,
+                material="au",
+                mesh_order=8,
             ),
         )
     )
@@ -291,8 +308,22 @@ def gsg(
             port_names=port_names_electrical,
             port_types=port_types_electrical,
         ),
-        Section(width=width, layer=layer, offset=-gap - width),
-        Section(width=width, layer=layer, offset=+gap + width),
+        Section(
+            width=width,
+            layer=layer,
+            offset=-gap - width,
+            name="ground_bottom",
+            port_names=("g1", "g2"),
+            port_types=port_types_electrical,
+        ),
+        Section(
+            width=width,
+            layer=layer,
+            offset=+gap + width,
+            name="ground_top",
+            port_names=("g3", "g4"),
+            port_types=port_types_electrical,
+        ),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 
@@ -315,7 +346,14 @@ def gs(
             port_names=port_names_electrical,
             port_types=port_types_electrical,
         ),
-        Section(width=width, layer=layer, offset=gap + width),
+        Section(
+            width=width,
+            layer=layer,
+            offset=gap + width,
+            name="ground",
+            port_names=("g1", "g2"),
+            port_types=port_types_electrical,
+        ),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 

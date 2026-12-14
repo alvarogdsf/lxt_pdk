@@ -31,6 +31,13 @@ box_thickness = 7000 * nm
 thickness_clad = 2000 * nm
 substrate_thickness = 10_000 * nm
 
+# Two-metal routing stack (proposal, pending LXT confirmation).
+# Dimensions are provisional and intentionally not traced to any source here.
+m1_thickness = 0.3  # thin lower metal (electrodes / routing)
+m2_thickness = 3.0  # thick upper metal (RF / bonding)
+via_height = 1.2  # inter-metal dielectric between M1 and M2
+m1_zmin = slab_thickness + ridge_thickness + 0.1
+
 
 class LayerMapLTOI300(LayerMap):
     """Layer map for ltoi300 technology."""
@@ -110,6 +117,27 @@ def get_layer_stack() -> LayerStack:
                 material="sio2",
                 thickness=thickness_clad,
                 mesh_order=99,
+            ),
+            metal1=LayerLevel(
+                layer=LogicalLayer(layer=LAYER.M1),
+                thickness=m1_thickness,
+                zmin=m1_zmin,
+                material="au",
+                mesh_order=6,
+            ),
+            via=LayerLevel(
+                layer=LogicalLayer(layer=LAYER.VIA_M1_M2),
+                thickness=via_height,
+                zmin=m1_zmin + m1_thickness,
+                material="au",
+                mesh_order=7,
+            ),
+            metal2=LayerLevel(
+                layer=LogicalLayer(layer=LAYER.M2),
+                thickness=m2_thickness,
+                zmin=m1_zmin + m1_thickness + via_height,
+                material="au",
+                mesh_order=8,
             ),
         )
     )
@@ -308,8 +336,22 @@ def gsg(
             port_names=port_names_electrical,
             port_types=port_types_electrical,
         ),
-        Section(width=width, layer=layer, offset=-gap - width),
-        Section(width=width, layer=layer, offset=+gap + width),
+        Section(
+            width=width,
+            layer=layer,
+            offset=-gap - width,
+            name="ground_bottom",
+            port_names=("g1", "g2"),
+            port_types=port_types_electrical,
+        ),
+        Section(
+            width=width,
+            layer=layer,
+            offset=+gap + width,
+            name="ground_top",
+            port_names=("g3", "g4"),
+            port_types=port_types_electrical,
+        ),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 
@@ -332,7 +374,14 @@ def gs(
             port_names=port_names_electrical,
             port_types=port_types_electrical,
         ),
-        Section(width=width, layer=layer, offset=gap + width),
+        Section(
+            width=width,
+            layer=layer,
+            offset=gap + width,
+            name="ground",
+            port_names=("g1", "g2"),
+            port_types=port_types_electrical,
+        ),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 

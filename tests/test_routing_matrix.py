@@ -128,6 +128,32 @@ def test_generic_gs_gsg_pads_resolve(pdk_name: str, cell_name: str) -> None:
     )
 
 
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+def test_gs_gsg_ports(pdk_name: str) -> None:
+    """GS/GSG cross-sections expose both signal and ground ports."""
+    _activate(pdk_name)
+    gs = gf.components.straight(cross_section="gs", length=50)
+    assert {p.name for p in gs.ports} == {"e1", "e2", "g1", "g2"}
+    gsg = gf.components.straight(cross_section="gsg", length=50)
+    assert {p.name for p in gsg.ports} == {"e1", "e2", "g1", "g2", "g3", "g4"}
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+def test_two_metal_layerstack(pdk_name: str) -> None:
+    """The layer stack models two stacked metals with vias between them."""
+    mod = _activate(pdk_name)
+    layers = mod.LAYER_STACK.layers
+    for name in ("metal1", "via", "metal2"):
+        assert name in layers, f"{pdk_name} layer stack missing {name}"
+
+    m1, via, m2 = layers["metal1"], layers["via"], layers["metal2"]
+    assert m1.zmin + m1.thickness <= via.zmin + 1e-9
+    assert via.zmin + via.thickness <= m2.zmin + 1e-9
+    assert m2.zmin > m1.zmin, f"{pdk_name}: M2 must sit above M1"
+    for level in (m1, via, m2):
+        assert level.thickness > 0
+
+
 @pytest.mark.parametrize(
     ("pdk_name", "layer_name"),
     [(p, layer) for p, layers in PAD_LAYER_OPTIONS.items() for layer in layers],

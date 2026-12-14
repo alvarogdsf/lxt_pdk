@@ -25,6 +25,24 @@ ports:
     orientation: 0
     port_type: electrical
     width: 100
+  g1:
+    center:
+    - 0
+    - -150
+    layer: M2
+    name: g1
+    orientation: 180
+    port_type: electrical
+    width: 100
+  g2:
+    center:
+    - 100
+    - -150
+    layer: M2
+    name: g2
+    orientation: 0
+    port_type: electrical
+    width: 100
 settings:
   layer: M2
   length: 100
