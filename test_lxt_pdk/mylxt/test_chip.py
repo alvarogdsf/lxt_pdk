@@ -21,7 +21,7 @@ from lxt_pdk.ltoi300.tech import LAYER
 
 DIE_WIDTH = 10_000.0
 DIE_HEIGHT = 10_000.0
-RING_RADII = (50.0, 80.0, 120.0, 160.0)
+RING_RADII = (40.0, 60.0, 80.0, 100.0)
 
 
 def _place_port(instance, port_name: str, x: float, y: float) -> None:
@@ -53,7 +53,7 @@ def lxt_test_chip(
     # stacked in a column). All fiber outputs on the left edge at a continuous
     # 127 um standard fiber-array pitch; the routing goes around each ring.
     # ------------------------------------------------------------------
-    fiber_pitch = 127.0
+    fiber_pitch = 250.0
     y_top = die_height - 400.0
     n_fibers = 2 + 2 * len(ring_radii) + 2
     fiber_y = [y_top - i * fiber_pitch for i in range(n_fibers)]
@@ -115,7 +115,7 @@ def lxt_test_chip(
     optical_ports.append(("o_mzm_in", ec_mzm_in.ports["o1"]))
 
     ec_mzm_out = c << gf.get_component("edge_coupler_cband")
-    _place_port(ec_mzm_out, "o1", 0.0, 1500.0 - 127.0)
+    _place_port(ec_mzm_out, "o1", 0.0, 1500.0 - 250.0)
     strategies["route_bundle_rwg900"](
         component=c, ports1=[mzm.ports["o2"]], ports2=[ec_mzm_out.ports["o2"]]
     )
