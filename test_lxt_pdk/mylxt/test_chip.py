@@ -20,7 +20,7 @@ import lxt_pdk.ltoi300 as ltoi300
 from lxt_pdk.ltoi300.tech import LAYER
 
 DIE_WIDTH = 10_000.0
-DIE_HEIGHT = 10_000.0
+DIE_HEIGHT = 5_000.0
 RING_RADII = (40.0, 60.0, 80.0, 100.0)
 
 
