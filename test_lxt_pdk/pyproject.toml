@@ -47,7 +47,6 @@ required-environments = [
     # Managed by GDSFactory+: required interpreter targets (macos-aarch64)
     "sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
-override-dependencies = ["sax>=0.18.2,<1.0.0", "kfnetlist>=0.2.0,<1.0.0", "doroutes>=1.2.0,<2.0.0", "circulax>=0.2.3,<1.0.0", "gdsfactoryplus>=2.2,<2.4,<3.0.0"]
 
 [tool.uv.sources]
 lxt-pdk = { path = "../", editable = true }
