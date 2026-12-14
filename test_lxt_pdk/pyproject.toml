@@ -38,5 +38,15 @@ packages.find.include = ["mylxt*"]
 packages.find.namespaces = false
 packages.find.where = ["."]
 
+[tool.uv]
+constraint-dependencies = [
+    # Managed by GDSFactory+: runtime SDK compatibility
+    "gdsfactoryplus>=2.2,<2.4",
+]
+required-environments = [
+    # Managed by GDSFactory+: required interpreter targets (macos-aarch64)
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
 [tool.uv.sources]
 lxt-pdk = { path = "../", editable = true }

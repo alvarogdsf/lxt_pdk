@@ -31,7 +31,7 @@ def _place_port(instance, port_name: str, x: float, y: float) -> None:
 
 
 @gf.cell
-def test_chip(
+def lxt_test_chip(
     die_width: float = DIE_WIDTH,
     die_height: float = DIE_HEIGHT,
     ring_radii: tuple[float, ...] = RING_RADII,
@@ -40,7 +40,7 @@ def test_chip(
     ltoi300.PDK.activate()
     strategies = ltoi300.PDK.routing_strategies
 
-    c = gf.Component("test_chip")
+    c = gf.Component("lxt_test_chip")
     c.add_polygon(
         [(0, 0), (die_width, 0), (die_width, die_height), (0, die_height)],
         layer=LAYER.CHIP_CONTOUR,
@@ -108,17 +108,18 @@ def test_chip(
         c.add_port(f"rf{index}", port=pad.ports["e2"])
 
     # ------------------------------------------------------------------
-    # DC: individual pads on the top edge, routed to the MZM DC ports
+    # DC: pads on the top edge above the MZM DC ports (e3/e4, facing up)
     # ------------------------------------------------------------------
-    for index, (mzm_port, x) in enumerate(
-        zip(("e3", "e4", "e5", "e6"), (3400.0, 4000.0, 4600.0, 5200.0))
-    ):
+    mzm_origin = mzm.dcenter
+    for index, (mzm_port, dx) in enumerate(zip(("e3", "e4"), (-998.75, -448.75))):
+        port = mzm.ports[mzm_port]
+        x = mzm_origin[0] + dx
         pad = c << gf.get_component("pad", size=(120.0, 120.0))
         _place_port(pad, "e2", x, die_height)
         strategies["route_bundle_metal"](
             component=c,
             ports1=[pad.ports["e4"]],
-            ports2=[mzm.ports[mzm_port]],
+            ports2=[port],
         )
         c.add_port(f"dc{index}", port=pad.ports["e2"])
 
@@ -130,6 +131,6 @@ def test_chip(
 
 
 if __name__ == "__main__":
-    component = test_chip()
+    component = lxt_test_chip()
     component.write_gds("build/test_chip.gds")
     print(f"wrote build/test_chip.gds ({component.name})")
