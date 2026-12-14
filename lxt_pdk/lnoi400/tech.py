@@ -390,7 +390,7 @@ if __name__ == "__main__":
 @xsection
 def gsg_rf(
     trace_width: float = 100,
-    layer: str = "TL",
+    layer: LayerSpec = LAYER.M2,
     gap: float = 50,
     radius: float | None = None,
     **kwargs,
@@ -416,7 +416,7 @@ def gsg_rf(
 @xsection
 def gs_rf(
     trace_width: float = 100,
-    layer: str = "TL",
+    layer: LayerSpec = LAYER.M2,
     gap: float = 50,
     radius: float | None = None,
     **kwargs,
@@ -441,15 +441,17 @@ def gs_rf(
 route_bundle_gs = partial(
     gf.routing.route_bundle,
     cross_section="gs_rf",
-    straight=gf.components.straight,
-    bend=partial(gf.components.bend_circular, allow_min_radius_violation=True),
+    straight="straight_metal",
+    bend="bend_metal",
+    sbend="bend_s_metal",
     port_type="electrical",
 )
 
 route_bundle_gsg = partial(
     gf.routing.route_bundle,
     cross_section="gsg_rf",
-    straight=gf.components.straight,
-    bend=partial(gf.components.bend_circular, allow_min_radius_violation=True),
+    straight="straight_metal",
+    bend="bend_metal",
+    sbend="bend_s_metal",
     port_type="electrical",
 )

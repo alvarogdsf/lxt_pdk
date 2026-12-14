@@ -1,0 +1,25 @@
+info:
+  dy: 400
+  length: 400
+name: wire_corner_sections_CSgsg_rf
+ports:
+  e1:
+    center:
+    - -200
+    - 0
+    layer: RF_PORT
+    name: e1
+    orientation: 180
+    port_type: electrical
+    width: 100
+  e2:
+    center:
+    - 0
+    - 200
+    layer: RF_PORT
+    name: e2
+    orientation: 90
+    port_type: electrical
+    width: 100
+settings:
+  cross_section: gsg_rf

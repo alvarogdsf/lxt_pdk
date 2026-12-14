@@ -97,3 +97,20 @@ on the actual metal.
 
 Open questions for LXT: target impedance and the exact trace width/gap for the
 routing cross-section, and the M2→M1 via geometry at the component interfaces.
+
+### Impedance check (analytic)
+
+Using a conformal-mapping CPW estimate (`lxt_pdk/_utils/cpw.py`) with an
+effective permittivity of ~2.45 for the top-metal CPW over SiO2, the current
+GSG geometry (100 um signal, 50 um gap, 100 um grounds) gives **~45 ohm**
+(finite grounds) / ~77 ohm (infinite grounds). This is a first-order check
+only; the target impedance and the final width/gap must be confirmed with LXT
+and/or EM simulation. The route keeps a constant cross-section through
+straights and bends, so whatever impedance the line has is uniform along it.
+
+### Named routing cells
+
+The schematic router resolves components by name, so the metal routing is
+exposed as named cells in each technology: `straight_metal`, `bend_metal`,
+`bend_s_metal`, `wire_corner_sections` (all default to the `gsg_rf` routing
+cross-section on M2).

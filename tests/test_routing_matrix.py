@@ -11,6 +11,7 @@ import gdsfactory as gf
 import pytest
 
 from lxt_pdk import lnoi400, ltoi300
+from lxt_pdk._utils.cpw import cpw_impedance
 
 PDK_MODULES = {"lnoi400": lnoi400, "ltoi300": ltoi300}
 PDK_IDS = list(PDK_MODULES)
@@ -193,3 +194,24 @@ def test_gs_gsg_pad_metal_options(
     assert all(layer == expected for layer in layers), (
         f"{pdk_name}:{xs_name} metal layers {layers}, expected {expected}"
     )
+
+
+def test_rf_line_impedance_is_monotonic() -> None:
+    """The CPW impedance helper behaves physically (gap up -> Z0 up)."""
+    z_tight = cpw_impedance(20.0, 5.0, ground_width=20.0)
+    z_loose = cpw_impedance(20.0, 20.0, ground_width=20.0)
+    assert z_tight < z_loose
+    for width in (10.0, 20.0, 50.0):
+        z = cpw_impedance(width, 10.0, ground_width=width)
+        assert 0.0 < z < 200.0
+
+
+def test_rf_routing_line_impedance_estimate() -> None:
+    """Report/guard the default GSG routing line impedance (provisional).
+
+    The routing cross-section uses 100 um signal, 50 um gap and 100 um grounds;
+    the analytic estimate is ~45 ohm. The exact value must be confirmed with
+    LXT and/or EM simulation, so this only guards a broad design window.
+    """
+    z = cpw_impedance(100.0, 50.0, ground_width=100.0)
+    assert 30.0 <= z <= 70.0, f"GSG routing line impedance estimate {z:.1f} ohm"

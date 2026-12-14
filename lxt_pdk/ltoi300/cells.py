@@ -1,5 +1,11 @@
 import gdsfactory as gf
-from gdsfactory.typings import AngleInDegrees, Ints, LayerSpec, Size
+from gdsfactory.typings import (
+    AngleInDegrees,
+    CrossSectionSpec,
+    Ints,
+    LayerSpec,
+    Size,
+)
 
 from lxt_pdk._utils.chip_floorplan import chip_frame  # noqa: F401
 from lxt_pdk._utils.optical_resonators import ring_resonator as _ring_resonator
@@ -888,3 +894,60 @@ def pad_gsg(length: float = 100, layer: LayerSpec = LAYER.M2):
         layer: landing metal, ``M2`` (top, default) or ``M1``.
     """
     return gf.c.straight(cross_section=gsg(layer=layer), length=length)
+
+
+################
+# RF metal routing (top metal, named cells for the schematic)
+################
+
+
+@gf.cell(tags=["metal-routing"])
+def straight_metal(
+    length: float = 10.0,
+    cross_section: CrossSectionSpec = "gsg_rf",
+    width: float | None = None,
+) -> gf.Component:
+    """Straight RF metal line carrying the whole GS/GSG cross-section."""
+    return gf.c.straight(
+        length=length, cross_section=cross_section, width=width, npoints=2
+    )
+
+
+@gf.cell(tags=["metal-routing"])
+def bend_metal(
+    radius: float = 400.0,
+    angle: float = 90.0,
+    cross_section: CrossSectionSpec = "gsg_rf",
+    width: float | None = None,
+) -> gf.Component:
+    """Circular RF metal bend carrying every cross-section section."""
+    return gf.c.bend_circular(
+        radius=radius,
+        angle=angle,
+        cross_section=cross_section,
+        width=width,
+        allow_min_radius_violation=True,
+    )
+
+
+@gf.cell(tags=["metal-routing"])
+def bend_s_metal(
+    size: tuple[float, float] = (11.0, 1.8),
+    cross_section: CrossSectionSpec = "gsg_rf",
+    width: float | None = None,
+) -> gf.Component:
+    """S-bend RF metal line carrying every cross-section section."""
+    return gf.c.bend_s(
+        size=size,
+        cross_section=cross_section,
+        width=width,
+        allow_min_radius_violation=True,
+    )
+
+
+@gf.cell(tags=["metal-routing"])
+def wire_corner_sections(
+    cross_section: CrossSectionSpec = "gsg_rf",
+) -> gf.Component:
+    """90 degree mitered metal corner replicating every cross-section section."""
+    return gf.c.wire_corner_sections(cross_section=cross_section)

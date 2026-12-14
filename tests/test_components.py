@@ -18,6 +18,25 @@ pdks = {
     "ltoi300": ltoi300.PDK,
 }
 
+_LAST_PDK = {"name": None}
+
+
+@pytest.fixture(autouse=True)
+def _isolate_pdk(request):
+    """Clear the kfactory cell cache when switching technology.
+
+    Cell names are global in kfactory and both technologies define cells with
+    the same names (e.g. ``straight_metal``). In real use only one technology
+    is loaded per project; this keeps the shared test process isolated too.
+    """
+    if "pdk_name" in request.fixturenames:
+        name = request.getfixturevalue("pdk_name")
+        if _LAST_PDK["name"] != name:
+            gf.clear_cache()
+            _LAST_PDK["name"] = name
+    yield
+
+
 gds_ref_dir = pathlib.Path(__file__).absolute().parent / "gds_ref"
 
 skip_test = {"import_gds"}
