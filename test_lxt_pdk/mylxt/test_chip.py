@@ -112,7 +112,8 @@ def lxt_test_chip(
     # ------------------------------------------------------------------
     for index, mzm_port in enumerate(("e3", "e4")):
         port = mzm.ports[mzm_port]
-        x = port.dcenter[0]
+        # Snap the pad to a 150 um probe grid.
+        x = round(port.dcenter[0] / 150.0) * 150.0
         pad = c << gf.get_component("pad", size=(120.0, 120.0))
         _place_port(pad, "e2", x, die_height)
         strategies["route_bundle_metal"](
