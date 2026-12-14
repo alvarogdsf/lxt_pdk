@@ -1869,6 +1869,7 @@ def pad_array(
     rows: int = 1,
     column_pitch: float = 150.0,
     row_pitch: float = 150.0,
+    port_orientation: AngleInDegrees = 0,
     layer: LayerSpec = LAYER.M2,
 ) -> gf.Component:
     """Returns an array of DC landing pads on the top metal."""
@@ -1877,6 +1878,7 @@ def pad_array(
         rows=rows,
         column_pitch=column_pitch,
         row_pitch=row_pitch,
+        port_orientation=port_orientation,
         layer=layer,
     )
 

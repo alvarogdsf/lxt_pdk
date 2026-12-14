@@ -335,7 +335,7 @@ def gsg(
         Section(
             name="signal_port",
             width=width,
-            layer=LAYER.RF_PORT,
+            layer=layer,
             offset=0,
             port_names=port_names_electrical,
             port_types=port_types_electrical,
@@ -361,7 +361,7 @@ def gs(
         Section(
             name="signal_port",
             width=width,
-            layer=LAYER.RF_PORT,
+            layer=layer,
             offset=0,
             port_names=port_names_electrical,
             port_types=port_types_electrical,

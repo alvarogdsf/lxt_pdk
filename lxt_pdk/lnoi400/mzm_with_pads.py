@@ -18,7 +18,7 @@ def _measure_gsg_edges(
     layout = component.kcl.layout
     tl_layer = layout.layer(*layer)
     x_port_dbu = round(port.dcenter[0] / component.kcl.dbu)
-    region = gf.kdb.Region(component.begin_shapes_rec(tl_layer))
+    region = gf.kdb.Region(component.begin_shapes_rec(tl_layer)).merged()
 
     conductors = []
     for poly in region.each():
@@ -37,8 +37,7 @@ def _measure_gsg_edges(
 
     if len(conductors) != 3:
         raise ValueError(
-            f"Expected three TL conductors at port {port_name!r}, "
-            f"found {len(conductors)}."
+            f"Expected three conductors at port {port_name!r}, found {len(conductors)}."
         )
 
     conductors.sort(key=lambda c: (c[0] + c[1]) / 2)
