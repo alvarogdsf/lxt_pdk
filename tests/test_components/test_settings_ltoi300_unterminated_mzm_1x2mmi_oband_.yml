@@ -1,42 +1,6 @@
 info: {}
 name: unterminated_mzm_1x2mmi_oband_ML5000_RG5p5_RCCW20_GP100_91fc23b5
 ports:
-  _ht1_1:
-    center:
-    - -1070
-    - 220
-    layer: LT_RIDGE
-    name: _ht1_1
-    orientation: 180
-    port_type: optical
-    width: 0.7
-  _ht1_2:
-    center:
-    - -370
-    - 220
-    layer: LT_RIDGE
-    name: _ht1_2
-    orientation: 0
-    port_type: optical
-    width: 0.7
-  _ht2_1:
-    center:
-    - -1070
-    - -170
-    layer: LT_RIDGE
-    name: _ht2_1
-    orientation: 180
-    port_type: optical
-    width: 0.7
-  _ht2_2:
-    center:
-    - -370
-    - -170
-    layer: LT_RIDGE
-    name: _ht2_2
-    orientation: 0
-    port_type: optical
-    width: 0.7
   e1:
     center:
     - -300

@@ -10,42 +10,6 @@ ports:
     orientation: 0
     port_type: electrical
     width: 16
-  _ht1_1:
-    center:
-    - -1070
-    - 220
-    layer: LT_RIDGE
-    name: _ht1_1
-    orientation: 180
-    port_type: optical
-    width: 0.9
-  _ht1_2:
-    center:
-    - -370
-    - 220
-    layer: LT_RIDGE
-    name: _ht1_2
-    orientation: 0
-    port_type: optical
-    width: 0.9
-  _ht2_1:
-    center:
-    - -1070
-    - -170
-    layer: LT_RIDGE
-    name: _ht2_1
-    orientation: 180
-    port_type: optical
-    width: 0.9
-  _ht2_2:
-    center:
-    - -370
-    - -170
-    layer: LT_RIDGE
-    name: _ht2_2
-    orientation: 0
-    port_type: optical
-    width: 0.9
   _term:
     center:
     - 5109.075
