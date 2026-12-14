@@ -30,3 +30,12 @@ Cross-sections and routing defaults for this project:
 | `livewire.default_bend` | `bend_euler` |
 | `livewire.default_bend_radius` | `60.0` |
 | Routing strategy | `route_bundle_rwg1000` |
+
+## Sample
+
+```bash
+uv run python -m mylxt.sample
+```
+
+Builds a routed circuit (optical + RF GSG + DC) and writes
+`build/sample_lnoi400.gds`.

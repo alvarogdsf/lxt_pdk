@@ -11,12 +11,12 @@ classifiers = [
 # Local dev: install the PDK editable with `uv add --editable ../..`
 dependencies = [
   "gdsfactoryplus",
-  "lxt_pdk",
-  "matplotlib"
+  "lxt-pdk",
+  "matplotlib",
 ]
 description = "LNOI400 sample project (one layerstack per project)"
 keywords = ["lnoi400", "lxt_pdk", "eda", "photonics", "python"]
-license = { file = "../../LICENSE" }
+license = { text = "MIT" }
 name = "mylxt"
 readme = "README.md"
 requires-python = "~=3.12.0"
@@ -37,3 +37,6 @@ package-data."*" = ["*.gds", "*.gsch", "*.json", "*.yaml", "*.yml"]
 packages.find.include = ["mylxt*"]
 packages.find.namespaces = false
 packages.find.where = ["."]
+
+[tool.uv.sources]
+lxt-pdk = { path = "../../", editable = true }
