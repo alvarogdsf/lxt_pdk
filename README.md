@@ -8,14 +8,14 @@
 Luxtelligence's PDK is built on a lithium tantalate/lithium niobate electro-optic platform, leveraging their large Pockels coefficients for high-speed modulation.
 
 <!-- BADGES:START -->
-[![Docs](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/pages.yml/badge.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/pages.yml)
-[![Tests](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/test_code.yml/badge.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/test_code.yml)
-[![DRC](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/drc.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/drc.yml)
-[![Model Regression](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/model_regression.yml/badge.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/model_regression.yml)
-[![Test Coverage](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/coverage.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/test_coverage.yml)
-[![Model Coverage](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/model_coverage.svg)](https://github.com/YOUR_ORG/lxt_pdk/actions/workflows/model_coverage.yml)
-[![Issues](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/issues.svg)](https://github.com/YOUR_ORG/lxt_pdk/issues)
-[![PRs](https://github.com/YOUR_ORG/lxt_pdk/raw/badges/prs.svg)](https://github.com/YOUR_ORG/lxt_pdk/pulls)
+[![Docs](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/pages.yml/badge.svg)](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/pages.yml)
+[![Tests](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/test_code.yml/badge.svg)](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/test_code.yml)
+[![DRC](https://github.com/alvarogdsf/lxt_pdk/raw/badges/drc.svg)](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/drc.yml)
+[![Model Regression](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/model_regression.yml/badge.svg)](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/model_regression.yml)
+[![Test Coverage](https://github.com/alvarogdsf/lxt_pdk/raw/badges/coverage.svg)](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/test_coverage.yml)
+[![Model Coverage](https://github.com/alvarogdsf/lxt_pdk/raw/badges/model_coverage.svg)](https://github.com/alvarogdsf/lxt_pdk/actions/workflows/model_coverage.yml)
+[![Issues](https://github.com/alvarogdsf/lxt_pdk/raw/badges/issues.svg)](https://github.com/alvarogdsf/lxt_pdk/issues)
+[![PRs](https://github.com/alvarogdsf/lxt_pdk/raw/badges/prs.svg)](https://github.com/alvarogdsf/lxt_pdk/pulls)
 <!-- BADGES:END -->
 
 
@@ -34,7 +34,7 @@ Python 3.12 is required. We recommend [VSCode](https://code.visualstudio.com/) o
 If you do not have Python installed, you can [download Anaconda](https://www.anaconda.com/download/). Once Python is available, clone the repository and install the package in editable mode:
 
 ```
-git clone https://github.com/YOUR_ORG/lxt_pdk.git
+git clone https://github.com/alvarogdsf/lxt_pdk.git
 cd lxt_pdk
 pip install -e .
 python install_tech.py
@@ -135,11 +135,11 @@ of 5000, 10000, and 20000 µm map to layer-6/0 extents of 4950, 10000, and
 5000-by-5000 µm die is unsupported. Layer 6/1 adds `exclusion_zone_width` on
 each side. Pad offsets remain referenced to layer 6/0.
 
-After installing the PDK, you can verify that it is working correctly by running the Jupyter notebooks in the [docs/notebooks](https://github.com/YOUR_ORG/lxt_pdk/tree/main/docs/notebooks) folder.
+After installing the PDK, you can verify that it is working correctly by running the Jupyter notebooks in the [docs/notebooks](https://github.com/alvarogdsf/lxt_pdk/tree/main/docs/notebooks) folder.
 
 ## Documentation
 
-- [PDK documentation](https://YOUR_ORG.github.io/lxt_pdk/)
+- [PDK documentation](https://alvarogdsf.github.io/lxt_pdk/)
 - [gdsfactory documentation](https://gdsfactory.github.io/gdsfactory/)
 
 ## Pre-commit
