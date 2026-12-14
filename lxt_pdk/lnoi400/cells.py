@@ -1978,18 +1978,38 @@ def taper_metal(
 
 @gf.cell(tags=["metal-routing"])
 def taper_rf(
-    width1: float = 100.0,
+    width1: float = 74.42,
+    gap1: float = 25.58,
+    ground1: float = 150.0,
     width2: float = 100.0,
+    gap2: float = 50.0,
+    ground2: float = 100.0,
     length: float = 100.0,
 ) -> gf.Component:
-    """Linear width taper between two RF ports (geometry on M2, ports on RF_PORT)."""
+    """GSG (G, S, G) taper on M2 between the component pad and the GSG route.
+
+    route_bundle inserts it for the width mismatch; all three conductors are
+    drawn so the ground traces stay connected across the union.
+    """
     c = gf.Component()
+    off1 = 0.5 * (width1 + ground1) + gap1
+    off2 = 0.5 * (width2 + ground2) + gap2
+    for sign in (1.0, -1.0):
+        c.add_polygon(
+            [
+                (0.0, sign * (off1 - ground1 / 2)),
+                (0.0, sign * (off1 + ground1 / 2)),
+                (length, sign * (off2 + ground2 / 2)),
+                (length, sign * (off2 - ground2 / 2)),
+            ],
+            layer=LAYER.M2,
+        )
     c.add_polygon(
         [
-            (0, -width1 / 2),
+            (0.0, -width1 / 2),
             (length, -width2 / 2),
             (length, width2 / 2),
-            (0, width1 / 2),
+            (0.0, width1 / 2),
         ],
         layer=LAYER.M2,
     )

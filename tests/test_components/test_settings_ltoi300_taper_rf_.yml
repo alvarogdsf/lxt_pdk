@@ -1,5 +1,5 @@
 info: {}
-name: taper_rf_W100_W100_L100
+name: taper_rf_W74p42_G25p58_G150_W100_G50_G100_L100
 ports:
   e1:
     center:
@@ -9,7 +9,7 @@ ports:
     name: e1
     orientation: 180
     port_type: electrical
-    width: 100
+    width: 74.42
   e2:
     center:
     - 100
@@ -20,6 +20,10 @@ ports:
     port_type: electrical
     width: 100
 settings:
+  gap1: 25.58
+  gap2: 50
+  ground1: 150
+  ground2: 100
   length: 100
-  width1: 100
+  width1: 74.42
   width2: 100
