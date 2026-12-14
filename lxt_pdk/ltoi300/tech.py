@@ -16,7 +16,12 @@ from gdsfactory.technology import (
 )
 from gdsfactory.typings import Layer, LayerSpec
 
-from lxt_pdk._utils.cross_section import ridge_wg, slab_etch_cross_section
+from lxt_pdk._utils.cross_section import (
+    ridge_wg as _ridge_wg,
+)
+from lxt_pdk._utils.cross_section import (
+    slab_etch_cross_section as _slab_etch_cross_section,
+)
 from lxt_pdk.ltoi300.config import PATH
 
 nm = 1e-3
@@ -130,7 +135,7 @@ def xs_rwg700(
     slab_offset: float = 6.0,
 ) -> CrossSection:
     """Default routing rib waveguide cross section for O-band"""
-    return ridge_wg(
+    return _ridge_wg(
         width=width,
         layer=layer,
         radius=radius,
@@ -147,7 +152,7 @@ def xs_rwg900(
     slab_offset: float = 6.0,
 ) -> CrossSection:
     """Default routing rib waveguide cross section for C-band"""
-    return ridge_wg(
+    return _ridge_wg(
         width=width,
         layer=layer,
         radius=radius,
@@ -164,7 +169,7 @@ def xs_rwg2500(
     slab_offset: float = 6.0,
 ) -> CrossSection:
     """Default low-loss multimode rib waveguide cross section for O-band and C-band"""
-    return ridge_wg(
+    return _ridge_wg(
         width=width,
         layer=layer,
         radius=radius,
@@ -182,7 +187,7 @@ def xs_rwg(
     slab_offset: float = 6.0,
 ) -> CrossSection:
     """Rindge waveguide cross section with arbitrary width value and function"""
-    return ridge_wg(
+    return _ridge_wg(
         width=width,
         layer=layer,
         width_function=width_function,
@@ -198,7 +203,7 @@ def xs_swg350(
     width: float = 0.35,
 ) -> CrossSection:
     """Narrow strip waveguide in slab layer"""
-    return slab_etch_cross_section(
+    return _slab_etch_cross_section(
         width=width,
         layer=layer,
     )
@@ -211,7 +216,7 @@ def xs_swg(
     width_function: typings.WidthFunction | None = None,
 ) -> CrossSection:
     """Slab etched strip waveguide cross section with arbitrary width value and function"""
-    return slab_etch_cross_section(
+    return _slab_etch_cross_section(
         width=width,
         layer=layer,
         width_function=width_function,
@@ -305,6 +310,29 @@ def gsg(
         ),
         Section(width=width, layer=layer, offset=-gap - width),
         Section(width=width, layer=layer, offset=+gap + width),
+    ]
+    return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
+
+
+@xsection
+def gs(
+    trace_width: float = 100,
+    layer: LayerSpec = LAYER.M2,
+    gap: float = 50,
+    radius: float | None = None,
+    **kwargs,
+) -> CrossSection:
+    """Return GS (ground-signal) cross section for the LTOI300 process (M2)."""
+    width = trace_width
+    sections = [
+        Section(
+            width=width,
+            layer=layer,
+            offset=0,
+            port_names=port_names_electrical,
+            port_types=port_types_electrical,
+        ),
+        Section(width=width, layer=layer, offset=gap + width),
     ]
     return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
 

@@ -1671,6 +1671,16 @@ def pad_gsg(length: float = 100):
 
 
 @gf.cell(tags=["die"])
+def pad_gs(length: float = 100):
+    """Returns rectangular ground-signal RF pad with ports.
+
+    Args:
+        length: length of the pad.
+    """
+    return gf.c.straight(cross_section="gs", length=length)
+
+
+@gf.cell(tags=["die"])
 def die_phix_rf(
     xsize: float = 10e3,
     ysize: float = 5e3,

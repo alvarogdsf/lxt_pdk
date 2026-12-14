@@ -1,0 +1,122 @@
+"""Intensive routing / pads matrix checks for every technology in lxt_pdk.
+
+The same gdsfactory process can only hold one active PDK, and cell names are
+global in kfactory, so each technology is checked in isolation
+(``gf.clear_cache()`` + one activation). They must never be mixed in a chip.
+"""
+
+from __future__ import annotations
+
+import gdsfactory as gf
+import pytest
+
+from lxt_pdk import lnoi400, ltoi300
+
+PDK_MODULES = {"lnoi400": lnoi400, "ltoi300": ltoi300}
+PDK_IDS = list(PDK_MODULES)
+
+# Registered routing strategies per technology.
+ROUTING_STRATEGIES = {
+    "lnoi400": ["route_bundle_rwg1000"],
+    "ltoi300": ["route_bundle_rwg700", "route_bundle_rwg900"],
+}
+
+# Expected pad layer per technology (the RF/probe metal).
+PAD_LAYER = {
+    "lnoi400": (21, 0),  # TL
+    "ltoi300": (22, 0),  # M2
+}
+
+
+def _activate(pdk_name: str):
+    """Activate one technology in isolation and return its Pdk."""
+    gf.clear_cache()
+    mod = PDK_MODULES[pdk_name]
+    mod.PDK.activate()
+    return mod
+
+
+def _a_port(component):
+    """Return the first port of a component (any port type)."""
+    assert component.ports, f"{component.name} has no ports"
+    return component.ports[0]
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+def test_straights_and_bends_for_every_cross_section(pdk_name: str) -> None:
+    """Every public cross-section must build a straight and both bend types."""
+    mod = _activate(pdk_name)
+    pdk = mod.PDK
+
+    assert pdk.cross_sections, f"{pdk_name} exposes no cross-sections"
+    for xs in pdk.cross_sections:
+        radius = pdk.get_cross_section(xs).radius or 10.0
+
+        straight = gf.components.straight(cross_section=xs, length=10)
+        p = _a_port(straight)
+        assert p.port_type in {"optical", "electrical"}, f"{pdk_name}:{xs}"
+
+        bend = gf.components.bend_euler(cross_section=xs, radius=radius)
+        assert len(bend.ports) >= 2, f"{pdk_name}:{xs} bend_euler"
+
+        sbend = gf.components.bend_s(
+            cross_section=xs,
+            size=(20, 5),
+            allow_min_radius_violation=True,
+        )
+        assert len(sbend.ports) >= 2, f"{pdk_name}:{xs} bend_s"
+
+
+@pytest.mark.parametrize(
+    ("pdk_name", "strategy"),
+    [(name, s) for name, strategies in ROUTING_STRATEGIES.items() for s in strategies],
+)
+def test_registered_routing_strategies(pdk_name: str, strategy: str) -> None:
+    """Each registered routing strategy must produce a non-empty route.
+
+    ``route_bundle`` silently returns an empty result when it cannot resolve the
+    per-technology ``straight`` cell, so assert the bundle is actually routed.
+    """
+    mod = _activate(pdk_name)
+    pdk = mod.PDK
+    assert strategy in pdk.routing_strategies, f"{pdk_name} missing {strategy}"
+
+    fn = pdk.routing_strategies[strategy]
+    cross_section = fn.keywords["cross_section"]
+
+    c = gf.Component(f"route_{pdk_name}_{strategy}")
+    s1 = c << gf.components.straight(cross_section=cross_section, length=10)
+    s2 = c << gf.components.straight(cross_section=cross_section, length=10)
+    s2.movey(40)
+
+    routes = fn(component=c, ports1=[s1.ports[0]], ports2=[s2.ports[0]])
+    assert routes, f"{pdk_name}:{strategy} routed nothing"
+    assert len(routes) == 1, f"{pdk_name}:{strategy} expected 1 route"
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+@pytest.mark.parametrize("cell_name", ["pad", "pad_gs", "pad_gsg"])
+def test_dc_gs_gsg_pads(pdk_name: str, cell_name: str) -> None:
+    """DC, GS and GSG pads exist, have ports and land on the RF metal."""
+    mod = _activate(pdk_name)
+    assert hasattr(mod.cells, cell_name), f"{pdk_name} has no {cell_name} cell"
+
+    pad = getattr(mod.cells, cell_name)()
+    port = _a_port(pad)
+    info = port.layer_info
+    assert (info.layer, info.datatype) == PAD_LAYER[pdk_name], (
+        f"{pdk_name}:{cell_name} on {info}, expected {PAD_LAYER[pdk_name]}"
+    )
+
+
+@pytest.mark.parametrize("pdk_name", PDK_IDS)
+@pytest.mark.parametrize("cell_name", ["pad_gs", "pad_gsg"])
+def test_generic_gs_gsg_pads_resolve(pdk_name: str, cell_name: str) -> None:
+    """Generic gdsfactory GS/GSG pads resolve against each technology."""
+    _activate(pdk_name)
+    pad = getattr(gf.components, cell_name)()
+    port = _a_port(pad)
+    info = port.layer_info
+    assert (info.layer, info.datatype) == PAD_LAYER[pdk_name], (
+        f"{pdk_name}:generic {cell_name} on {info}"
+    )

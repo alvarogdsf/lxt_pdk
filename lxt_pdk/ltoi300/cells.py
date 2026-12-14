@@ -1,4 +1,5 @@
 import gdsfactory as gf
+from gdsfactory.typings import AngleInDegrees, Ints, Size
 
 from lxt_pdk._utils.chip_floorplan import chip_frame  # noqa: F401
 from lxt_pdk._utils.optical_resonators import ring_resonator as _ring_resonator
@@ -53,7 +54,7 @@ from lxt_pdk.ltoi300._builders.straights import (
 from lxt_pdk.ltoi300._builders.straights import (
     build_straight_rwg2500 as _build_straight_rwg2500,
 )
-from lxt_pdk.ltoi300.tech import xs_rwg700, xs_rwg900
+from lxt_pdk.ltoi300.tech import LAYER, xs_rwg700, xs_rwg900
 
 ############################################
 ############# O-band cells #################
@@ -206,7 +207,7 @@ def terminated_mzm_1x2mmi_oband(
         bias_tuning_section_length: length of the heater bias tuning section. If 0, the heater is disabled.
     """
 
-    mmi_cell = mmi1x2_oband()  # noqa: use public cell
+    mmi_cell = mmi1x2_oband()  # use public cell
     cpw_pad_params = {
         "pitch": gsg_pitch,
     }
@@ -833,3 +834,53 @@ def ring_resonator_multimode_point_coupler_cband(
         bus_xs=xs_rwg900(),
         ring_xs=xs_rwg900(width=ring_width),
     )
+
+
+################
+# Pads
+################
+
+
+@gf.cell(tags=["die"])
+def pad(
+    size: Size = (90, 90),
+    port_orientation: AngleInDegrees | None = 0,
+    port_orientations: Ints | None = (180, 90, 0, -90),
+) -> gf.Component:
+    """Returns a rectangular DC pad on the top metal (M2).
+
+    Args:
+        size: x, y size.
+        port_orientation: in degrees for the center port.
+        port_orientations: list of port_orientations to add. None does not add ports.
+    """
+    return gf.c.pad(
+        size=size,
+        port_orientation=port_orientation,
+        port_orientations=port_orientations,
+        layer=LAYER.M2,
+        bbox_layers=None,
+        bbox_offsets=None,
+        port_inclusion=0,
+        port_type="pad",
+    )
+
+
+@gf.cell(tags=["die"])
+def pad_gs(length: float = 100):
+    """Returns a ground-signal RF pad on the top metal (M2).
+
+    Args:
+        length: length of the GS transmission line, in um.
+    """
+    return gf.c.straight(cross_section="gs", length=length)
+
+
+@gf.cell(tags=["die"])
+def pad_gsg(length: float = 100):
+    """Returns a ground-signal-ground RF pad on the top metal (M2).
+
+    Args:
+        length: length of the GSG transmission line, in um.
+    """
+    return gf.c.straight(cross_section="gsg", length=length)
