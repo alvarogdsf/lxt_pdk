@@ -1,7 +1,12 @@
+from functools import partial
+
 import gdsfactory as gf
 from gdsfactory import typings
 from gdsfactory.cross_section import (
     CrossSection,
+    Section,
+    port_names_electrical,
+    port_types_electrical,
 )
 from gdsfactory.technology import (
     LayerLevel,
@@ -274,3 +279,66 @@ def xs_ht_wire(
         port_names=gf.cross_section.port_names_electrical,
         port_types=gf.cross_section.port_types_electrical,
     )
+
+
+@xsection
+def gsg(
+    trace_width: float = 100,
+    layer: LayerSpec = LAYER.M2,
+    gap: float = 50,
+    radius: float | None = None,
+    **kwargs,
+) -> CrossSection:
+    """Return GSG cross section for the LTOI300 process.
+
+    Uses the M2 (top/bonding) metal by default so that generic gdsfactory
+    pads (e.g. ``pad_gsg``) resolve a GSG cross section under this PDK.
+    """
+    width = trace_width
+    sections = [
+        Section(
+            width=width,
+            layer=layer,
+            offset=0,
+            port_names=port_names_electrical,
+            port_types=port_types_electrical,
+        ),
+        Section(width=width, layer=layer, offset=-gap - width),
+        Section(width=width, layer=layer, offset=+gap + width),
+    ]
+    return CrossSection(sections=tuple(sections), radius=radius or 3 * width + 2 * gap)
+
+
+############################
+# Routing functions
+############################
+
+
+route_bundle_rwg700 = partial(
+    gf.routing.route_bundle,
+    cross_section="xs_rwg700",
+    straight="straight_rwg700_oband",
+    bend=gf.components.bend_euler,
+    radius=60.0,
+    separation=7.5,
+    start_straight_length=5.0,
+    end_straight_length=5.0,
+    min_straight_taper=100.0,
+    on_collision="show_error",
+    sbend="bend_s",
+)
+
+
+route_bundle_rwg900 = partial(
+    gf.routing.route_bundle,
+    cross_section="xs_rwg900",
+    straight="straight_rwg900_cband",
+    bend=gf.components.bend_euler,
+    radius=50.0,
+    separation=7.5,
+    start_straight_length=5.0,
+    end_straight_length=5.0,
+    min_straight_taper=100.0,
+    on_collision="show_error",
+    sbend="bend_s",
+)

@@ -16,9 +16,10 @@ _cross_sections = get_cross_sections(tech)
 
 CONF.pdk = "lxt_pdk.ltoi300"
 
-# _routing_strategies = dict(
-#     route_bundle_rwg1000=tech.route_bundle_rwg1000,
-# )
+_routing_strategies = dict(
+    route_bundle_rwg700=tech.route_bundle_rwg700,
+    route_bundle_rwg900=tech.route_bundle_rwg900,
+)
 
 
 @lru_cache
@@ -32,17 +33,16 @@ def get_pdk() -> Pdk:
         layer_stack=LAYER_STACK,
         layer_views=LAYER_VIEWS,
         models=_models,
-        # routing_strategies=_routing_strategies,
+        routing_strategies=_routing_strategies,
     )
 
 
-def activate_pdk() -> Pdk:
+def activate_pdk() -> None:
     pdk = get_pdk()
     pdk.activate()
-    return pdk
 
 
-PDK = activate_pdk()
+PDK = get_pdk()
 
 __all__ = [
     "LAYER",

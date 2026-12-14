@@ -1,0 +1,39 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools>=68.0"]
+
+[project]
+authors = [{ name = "alvarogdsf" }]
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12"
+]
+# Local dev: install the PDK editable with `uv add --editable ../..`
+dependencies = [
+  "gdsfactoryplus",
+  "lxt_pdk",
+  "matplotlib"
+]
+description = "LNOI400 sample project (one layerstack per project)"
+keywords = ["lnoi400", "lxt_pdk", "eda", "photonics", "python"]
+license = { file = "../../LICENSE" }
+name = "mylxt"
+readme = "README.md"
+requires-python = "~=3.12.0"
+version = "0.0.0"
+
+[tool.gdsfactoryplus]
+# This project is pinned to ONE layerstack (LNOI400). Never mix LNOI and LTOI
+# in the same project: they cannot be fabricated on the same die.
+drc.timeout = 300
+livewire.default_bend = "bend_euler"
+livewire.default_bend_radius = 60.0
+livewire.default_cross_section = "xs_rwg1000"
+pdk.name = "lxt_pdk.lnoi400"
+pdk.options = ["lxt_pdk.lnoi400"]
+
+[tool.setuptools]
+package-data."*" = ["*.gds", "*.gsch", "*.json", "*.yaml", "*.yml"]
+packages.find.include = ["mylxt*"]
+packages.find.namespaces = false
+packages.find.where = ["."]
