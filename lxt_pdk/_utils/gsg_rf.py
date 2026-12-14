@@ -1021,6 +1021,16 @@ def cpw_pad(
 
         M2_bonding_pads_ref = pad << m2_bonding_pads_component
         M2_bonding_pads_ref.connect("e2", p1.ports["e1"])
+
+        # Draw the ground taper on M2 as well (keep S and the vias untouched).
+        m2_layer = m2_bonding_pads_params["layer_m2"]
+        pad_width, _, _, _ = get_cpw_from_xs(pad_xs)
+        for polygons in tl_pad.get_polygons().values():
+            for polygon in polygons:
+                ys = [pt.y for pt in polygon.each_point_hull()]
+                if min(ys) >= pad_width / 2 or max(ys) <= -pad_width / 2:
+                    pad.add_polygon(polygon, layer=m2_layer)
+
         pad.add_port(
             name="e1",
             port=M2_bonding_pads_ref.ports["e1"],
