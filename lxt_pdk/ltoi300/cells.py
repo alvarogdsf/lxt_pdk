@@ -1994,3 +1994,24 @@ def gc_focusing_1550(
         cross_section=cross_section,
         waveguide_length=waveguide_length,
     )
+
+
+@gf.cell(tags=["cells"])
+def ring_single(
+    gap: float = 0.2,
+    radius: float | None = None,
+    length_x: float = 4.0,
+    length_y: float = 0.6,
+    cross_section: CrossSectionSpec = "xs_rwg900",
+    **kwargs,
+) -> gf.Component:
+    """Single ring resonator with a bus waveguide."""
+    return gf.components.ring_single(
+        gap=gap,
+        radius=radius,
+        length_x=length_x,
+        length_y=length_y,
+        cross_section=cross_section,
+        coupler_ring=gf.components.coupler_ring,
+        **kwargs,
+    )

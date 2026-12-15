@@ -30,6 +30,7 @@ GENERIC_BLOCKS = (
     "trail_cpw",
     "gc_focusing_1550",
     "die_phix_rf",
+    "ring_single",
 )
 
 
